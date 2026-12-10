@@ -11,7 +11,7 @@ import java.util.List;
 
 public interface Strings {
 
-    List<char[]> cbuffers = new ArrayList<>();
+    List<byte[]> cbuffers = new ArrayList<>();
 
     char not_sign = '¬';
 

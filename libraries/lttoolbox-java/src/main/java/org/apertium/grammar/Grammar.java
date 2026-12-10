@@ -2,6 +2,7 @@ package org.apertium.grammar;
 
 import org.apertium.lttoolbox.Pair;
 
+import java.io.InputStream;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,8 +36,8 @@ public class Grammar {
     public int verbosity_level = 0;
     public double total_time = 0;
 
-    public List<String> cmdargs = new ArrayList<>();
-    public List<String> cmdargs_override = new ArrayList<>();
+    public String cmdargs = new ArrayList<>();
+    public String cmdargs_override = new ArrayList<>();
 
     public List<Tag> single_tags_list = new ArrayList<>();
     public List<Tag> single_tags;
@@ -84,9 +85,13 @@ public class Grammar {
 
     private static final int T_USED = 0;
 
+    static void trie_unserialize(SortedMap<Tag, SetGrammar.TrieNodeT> trie, InputStream input, Grammar grammar, int u32tmp) {
+
+    }
+
     public void reindex() {
-        for (Pair<Integer, Object> dset : sets_by_contents) {
-            Tag tag = (Tag) dset.second;
+        for (Map.Entry<Integer, Object> dset : sets_by_contents.entrySet()) {
+            Tag tag = (Tag) dset.getValue();
             if (tag.number == Integer.MAX_VALUE) {
                 tag.type |= ST_USED;
                 continue;

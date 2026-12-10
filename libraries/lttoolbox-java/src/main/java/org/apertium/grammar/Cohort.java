@@ -1,6 +1,7 @@
 package org.apertium.grammar;
 
 import java.util.BitSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +25,7 @@ public class Cohort implements Pool.Recyclable {
     public int enclosed = 0;
     public Tag wordform = null;
     public int dep_self = 0;
-    public long dep_parent = DEP_NO_PARENT;
+    public int dep_parent = DEP_NO_PARENT;
     public int is_pleft = 0;
     public int is_pright = 0;
     public SingleWindow parent;
@@ -41,7 +42,7 @@ public class Cohort implements Pool.Recyclable {
     public List<Integer> dep_children;
     public BitSet possible_sets;
     public int relations;
-    public int relations_input;
+    public Map<Integer, Integer> relations_input;
     public int line_number = 0;
 
     static int CT_ENCLOSED    = 1;
@@ -123,7 +124,7 @@ public class Cohort implements Pool.Recyclable {
         dep_children.clear();
         possible_sets = null;
         relations = 0;
-        relations_input = 0;
+        relations_input = new HashMap<>();
 
         for (Reading iter : readings) {
             free_reading(iter);

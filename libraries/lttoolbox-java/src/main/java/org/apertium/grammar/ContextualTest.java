@@ -57,7 +57,7 @@ public class ContextualTest {
     static int POS_NUMERIC_BRANCH = (1 << 28); // f
     int POS_BAG_OF_TAGS    = (1 << 29); // B
     int POS_DEP_GLOB       = (1 << 30); // pp or cc
-    int POS_64BIT          = (1 << 31);
+    static int POS_64BIT          = (1 << 31);
     long POS_LEFT           = (1L << 32); // l
     long POS_RIGHT          = (1L << 33); // r
     long POS_LEFTMOST       = (1L << 34); // ll

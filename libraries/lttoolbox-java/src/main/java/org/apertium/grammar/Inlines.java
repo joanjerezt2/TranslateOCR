@@ -1,5 +1,6 @@
 package org.apertium.grammar;
 
+import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PushbackInputStream;
@@ -160,10 +161,10 @@ public class Inlines {
     private static boolean ISNL(char c) {
         return (
                 c == 0x2028L    // Unicode Line Seperator
-                || c == 0x2029L // Unicode Paragraph Seperator
-                || c == 0x000CL // Form Feed
-                || c == 0x000BL // Vertical Tab
-                || c == 0x000AL // ASCII \n
+                        || c == 0x2029L // Unicode Paragraph Seperator
+                        || c == 0x000CL // Form Feed
+                        || c == 0x000BL // Vertical Tab
+                        || c == 0x000AL // ASCII \n
         );
     }
 
@@ -229,53 +230,65 @@ public class Inlines {
         return SKIPTOWS(text, p, '0');
     }
 
+    // Equivalente a la especialización template<> inline double readBE(std::istream& stream)
+    public static double readDoubleBE(DataInputStream stream) throws IOException {
+        long mant64 = stream.readLong(); // Lee 8 bytes en Big-Endian (equivalente a mant64)
+        int exp = stream.readInt();     // Lee 4 bytes en Big-Endian (equivalente a exp)
+
+        // En C++: DBL(SI64(mant64)) / DBL(std::numeric_limits<int64_t>::max())
+        double value = (double) mant64 / (double) Long.MAX_VALUE;
+
+        // En C++: ldexp(value, exp) -> en Java es Math.scalb(double, int)
+        return Math.scalb(value, exp);
+    }
+
     // uextras.hpp
 
     public static boolean ux_stripBOM(InputStream input) throws IOException {
-            PushbackInputStream stream = new PushbackInputStream(input, 3);
-            int a = stream.read();
-            if (a == -1) { // -1 es el equivalente a std::istream::traits_type::eof()
-                return false;
-            }
-            if (a != 0xEF) {
-                stream.unread(a); // Equivalente a putback
-                return false;
-            }
+        PushbackInputStream stream = new PushbackInputStream(input, 3);
+        int a = stream.read();
+        if (a == -1) { // -1 es el equivalente a std::istream::traits_type::eof()
+            return false;
+        }
+        if (a != 0xEF) {
+            stream.unread(a); // Equivalente a putback
+            return false;
+        }
 
-            int b = stream.read();
-            if (b == -1) {
-                stream.unread(a);
-                return false;
-            }
-            if (b != 0xBB) {
-                stream.unread(b); // En Java se devuelven en orden inverso al que se leyeron
-                stream.unread(a);
-                return false;
-            }
+        int b = stream.read();
+        if (b == -1) {
+            stream.unread(a);
+            return false;
+        }
+        if (b != 0xBB) {
+            stream.unread(b); // En Java se devuelven en orden inverso al que se leyeron
+            stream.unread(a);
+            return false;
+        }
 
-            int c = stream.read();
-            if (c == -1) {
-                stream.unread(b);
-                stream.unread(a);
-                return false;
-            }
-            if (c != 0xBF) {
-                stream.unread(c);
-                stream.unread(b);
-                stream.unread(a);
-                return false;
-            }
+        int c = stream.read();
+        if (c == -1) {
+            stream.unread(b);
+            stream.unread(a);
+            return false;
+        }
+        if (c != 0xBF) {
+            stream.unread(c);
+            stream.unread(b);
+            stream.unread(a);
+            return false;
+        }
 
-            return true; // Se detectó y descartó el BOM con éxito
+        return true; // Se detectó y descartó el BOM con éxito
     }
 
     static void insert_if_exists(BitSet cont, BitSet other) {
         // En Java, los objetos se pasan por referencia.
         // Comprobamos que 'other' no sea nulo y que contenga al menos un bit en 'true'.
-        if (other != null && !other.isEmpty()) {
+        if (other != null && !(other.length == 0)) {
             // El méto-do .or() de Java realiza la operación Bitwise OR (cont |= other)
             // y expande automáticamente el tamaño interno de 'cont' si 'other' es más grande.
-            cont.or(other);
+            cont.or(BitSet.valueOf(other));
         }
     }
 
@@ -290,8 +303,8 @@ public class Inlines {
         return nr;
     }
 
-    static boolean is_textual(String s) {
-        return (s.charAt(0) == '"' && s.charAt(s.length()-1) == '"') || (s.charAt(0) == '<' && s.charAt(s.length()-1) == '>');
+    static boolean is_not_textual(String s) {
+        return (s.charAt(0) != '"' || s.charAt(s.length() - 1) != '"') && (s.charAt(0) != '<' || s.charAt(s.length() - 1) != '>');
     }
 
     static boolean is_not_internal(String s) {
@@ -300,4 +313,3 @@ public class Inlines {
 
 
 }
-

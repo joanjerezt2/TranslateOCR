@@ -22,7 +22,7 @@ import static org.apertium.grammar.Tag.*;
  * Port to Java language
  */
 
-public class ApertiumApplicator  extends GrammarApplicator {
+public class ApertiumApplicator  extends GrammarApplicator{
     char esc_lt = '\1';
 
     public boolean wordform_case = false;
@@ -219,6 +219,9 @@ public class ApertiumApplicator  extends GrammarApplicator {
         }
     }
 
+    /*
+     * Run a constraint grammar on an Apertium input stream
+     */
     public void runGrammarOnText(InputStream input, PrintStream output) throws IOException {
         if (input == null) {
             System.err.print("Error: Input is null - nothing to parse!\n");
@@ -491,7 +494,7 @@ public class ApertiumApplicator  extends GrammarApplicator {
                 if (cCohort.readings.isEmpty()) {
                     initEmptyCohort(cCohort);
                 }
-                insert_if_exists(cCohort.possible_sets, BitSet.valueOf(grammar.sets_any));
+                insert_if_exists(cCohort.possible_sets, grammar.sets_any);
                 cSWindow.appendCohort(cCohort);
                 if (cCohort.wordform.tag.charAt(2) == '@') {
                     cCohort.type |= CT_AP_UNKNOWN;
@@ -692,7 +695,7 @@ public class ApertiumApplicator  extends GrammarApplicator {
         return bf_escaped;
     }
 
-    private List<Integer> createTagsList(Reading reading) {
+    private List<Integer> createTagsList_new(Reading reading) {
         List<Integer> tags_list = new ArrayList<>();
         List<Integer> multitags_list = new ArrayList<>(); // everything after a +, until the first MAPPING tag
         boolean multi = false;
@@ -742,7 +745,7 @@ public class ApertiumApplicator  extends GrammarApplicator {
         // Reorder: MAPPING tags should appear before the join of multiword tags,
         // turn <vblex><actv><pri><p3><pl>+í<pr><@FMAINV><@FOO>$
         // into <vblex><actv><pri><p3><pl><@FMAINV><@FOO>+í<pr>$
-        List<Integer> tags_list = createTagsList(reading);
+        List<Integer> tags_list = createTagsList_new(reading);
 
         SortedVector<Integer> used_tags = new SortedVector<>();
         String escape = surface_readings ? "\\" : "";
@@ -1047,3 +1050,4 @@ public class ApertiumApplicator  extends GrammarApplicator {
         cohort.readings.addAll(0, order); // C++ readings.insert(readings.begin(), order.begin(), order.end());
     }
 }
+
