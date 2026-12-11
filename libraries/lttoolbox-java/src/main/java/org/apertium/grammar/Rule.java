@@ -1,7 +1,11 @@
 package org.apertium.grammar;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+
+import static org.apache.commons.lang3.StringUtils.EMPTY;
+import static org.apertium.grammar.Strings.Keywords.K_IGNORE;
 
 /**
  * @author Joan Jerez Torres, ToBeIT
@@ -10,7 +14,7 @@ import java.util.List;
  */
 
 public class Rule {
-    
+
     static class RULE_FLAGS{
         int RF_NEAREST      = 1;
         int RF_ALLOWLOOP    = (1 <<  1);
@@ -22,7 +26,7 @@ public class Rule {
         int RF_SAFE         = (1 <<  7);
         int RF_REMEMBERX    = (1 <<  8);
         int RF_RESETX       = (1 <<  9);
-        int RF_KEEPORDER    = (1 << 10);
+        static int RF_KEEPORDER    = (1 << 10);
         int RF_VARYORDER    = (1 << 11);
         int RF_ENCL_INNER   = (1 << 12);
         int RF_ENCL_OUTER   = (1 << 13);
@@ -37,7 +41,7 @@ public class Rule {
         int RF_REVERSE      = (1 << 22);
         int RF_SUB          = (1 << 23);
         int RF_OUTPUT       = (1 << 24);
-        int RF_CAPTURE_UNIF = (1 << 25);
+        static int RF_CAPTURE_UNIF = (1 << 25);
         int RF_REPEAT       = (1 << 26);
         int RF_BEFORE       = (1 << 27);
         int RF_AFTER        = (1 << 28);
@@ -50,17 +54,34 @@ public class Rule {
 
     public String name;
     public Tag wordform = null;
-    public int number;
-    public Strings.Keywords type;
     public int target = 0;
     public int childset1 = 0;
-    public List<ContextualTest> tests = new LinkedList<>();
-    public ContextualTest dep_target;
+    public int childset2 = 0;
+    public int line = 0;
+    public int number = 0;
+    public int varname, varvalue = 0;
+    public long flags = 0;
+    public int section = 0;
+    public int sub_reading = 0;
+    public Strings.Keywords type = K_IGNORE;
     public SetGrammar sublist;
     public SetGrammar maplist;
-    public int childset2 = 0;
+    public List<Rule> sub_rules = new ArrayList<>();
+
+    public List<ContextualTest> tests = new LinkedList<>();
+    public ContextualTest dep_target;
     public List<ContextualTest> dep_tests = new LinkedList<>();
-    public Object flags;
-    public int section;
-    public Integer line;
+
+    public List<ContextualTest> addContextualTest(ContextualTest t, List<ContextualTest> tests) {
+        tests.addFirst(t);
+        return tests;
+    }
+
+    public void setName(String to) {
+        name = EMPTY;
+        if (to != null) {
+            name = to;
+        }
+    }
+
 }

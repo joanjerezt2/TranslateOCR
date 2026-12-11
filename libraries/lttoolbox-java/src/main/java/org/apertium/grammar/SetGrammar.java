@@ -25,7 +25,7 @@ public class SetGrammar {
     public List<Integer> set_ops;
     public Integer hash;
     public PrintStream dump_hashes_out;
-    public Set<Tag> ff_tags = new TreeSet<>(Comparator.comparingInt(a -> a.hash));
+    public SortedVector<Tag> ff_tags = new SortedVector<>(Comparator.comparingInt(tag -> tag.hash));
     public int number;
 
     public int type;
@@ -40,10 +40,10 @@ public class SetGrammar {
     static int ST_USED        = (1 <<  6);
     static int ST_STATIC      = (1 <<  7);
     static int ST_ORDERED     = (1 <<  8);
-    public SortedMap<Tag, TrieNodeT> trie  = new TreeMap<>(Comparator.comparingInt(tag -> tag.hash));
-    public SortedMap<Tag, TrieNodeT> trie_special = new TreeMap<>(Comparator.comparingInt(tag -> tag.hash));
+    public SortedMap<Tag, TagTrie.TrieNodeT> trie  = new TreeMap<>(Comparator.comparingInt(tag -> tag.hash));
+    public SortedMap<Tag, TagTrie.TrieNodeT> trie_special = new TreeMap<>(Comparator.comparingInt(tag -> tag.hash));
 
-    int ST_UNIFY  = ST_TAG_UNIFY | ST_SET_UNIFY | ST_CHILD_UNIFY;
+    static int MASK_ST_UNIFY  = ST_TAG_UNIFY | ST_SET_UNIFY | ST_CHILD_UNIFY;
 
     public int rehash() {
         int retval = 0;
@@ -145,9 +145,9 @@ public class SetGrammar {
         }
     }
 
-    private int trie_reindex(SortedMap<Tag, TrieNodeT> trie) {
+    private int trie_reindex(SortedMap<Tag, TagTrie.TrieNodeT> trie) {
         int type = 0;
-        for (Map.Entry<Tag, TrieNodeT> kv : trie.entrySet()) {
+        for (Map.Entry<Tag, TagTrie.TrieNodeT> kv : trie.entrySet()) {
             if ((kv.getKey().type & T_SPECIAL) != 0) {
                 type |= ST_SPECIAL;
             }
@@ -159,11 +159,6 @@ public class SetGrammar {
             }
         }
         return type;
-    }
-
-    public static class TrieNodeT {
-        boolean terminal = false;
-        SortedMap<Tag, TrieNodeT> trie = new TreeMap<>(Comparator.comparingInt(tag -> tag.hash));
     }
 
     final boolean empty(){
@@ -207,7 +202,7 @@ public class SetGrammar {
         }
     }
 
-    SortedMap<Tag, TrieNodeT> getNonEmpty() {
+    SortedMap<Tag, TagTrie.TrieNodeT> getNonEmpty() {
         if (!trie.isEmpty()) {
             return trie;
         }

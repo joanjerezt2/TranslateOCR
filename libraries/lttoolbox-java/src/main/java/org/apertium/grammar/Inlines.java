@@ -161,10 +161,10 @@ public class Inlines {
     private static boolean ISNL(char c) {
         return (
                 c == 0x2028L    // Unicode Line Seperator
-                        || c == 0x2029L // Unicode Paragraph Seperator
-                        || c == 0x000CL // Form Feed
-                        || c == 0x000BL // Vertical Tab
-                        || c == 0x000AL // ASCII \n
+                || c == 0x2029L // Unicode Paragraph Seperator
+                || c == 0x000CL // Form Feed
+                || c == 0x000BL // Vertical Tab
+                || c == 0x000AL // ASCII \n
         );
     }
 
@@ -245,41 +245,41 @@ public class Inlines {
     // uextras.hpp
 
     public static boolean ux_stripBOM(InputStream input) throws IOException {
-        PushbackInputStream stream = new PushbackInputStream(input, 3);
-        int a = stream.read();
-        if (a == -1) { // -1 es el equivalente a std::istream::traits_type::eof()
-            return false;
-        }
-        if (a != 0xEF) {
-            stream.unread(a); // Equivalente a putback
-            return false;
-        }
+            PushbackInputStream stream = new PushbackInputStream(input, 3);
+            int a = stream.read();
+            if (a == -1) { // -1 es el equivalente a std::istream::traits_type::eof()
+                return false;
+            }
+            if (a != 0xEF) {
+                stream.unread(a); // Equivalente a putback
+                return false;
+            }
 
-        int b = stream.read();
-        if (b == -1) {
-            stream.unread(a);
-            return false;
-        }
-        if (b != 0xBB) {
-            stream.unread(b); // En Java se devuelven en orden inverso al que se leyeron
-            stream.unread(a);
-            return false;
-        }
+            int b = stream.read();
+            if (b == -1) {
+                stream.unread(a);
+                return false;
+            }
+            if (b != 0xBB) {
+                stream.unread(b); // En Java se devuelven en orden inverso al que se leyeron
+                stream.unread(a);
+                return false;
+            }
 
-        int c = stream.read();
-        if (c == -1) {
-            stream.unread(b);
-            stream.unread(a);
-            return false;
-        }
-        if (c != 0xBF) {
-            stream.unread(c);
-            stream.unread(b);
-            stream.unread(a);
-            return false;
-        }
+            int c = stream.read();
+            if (c == -1) {
+                stream.unread(b);
+                stream.unread(a);
+                return false;
+            }
+            if (c != 0xBF) {
+                stream.unread(c);
+                stream.unread(b);
+                stream.unread(a);
+                return false;
+            }
 
-        return true; // Se detectó y descartó el BOM con éxito
+            return true; // Se detectó y descartó el BOM con éxito
     }
 
     static void insert_if_exists(BitSet cont, BitSet other) {
@@ -313,3 +313,4 @@ public class Inlines {
 
 
 }
+

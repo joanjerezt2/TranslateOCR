@@ -313,7 +313,7 @@ public class BinaryGrammar implements GrammarParser {
                     t.context_ref_pos = d_input.readInt();
                 }
 
-                grammar.single_tags.set(t.hash, t);
+                grammar.single_tags.put(t.hash, t);
                 grammar.single_tags_list.set(t.number, t);
                 if (t.tag.length()== 1 && t.tag.charAt(0) == '*') {
                     grammar.tag_any = t.hash;
@@ -327,7 +327,7 @@ public class BinaryGrammar implements GrammarParser {
             int num_remaps = u32tmp;
             for (int i = 0; i < num_remaps; ++i) {
                 u32tmp = d_input.readInt();
-                grammar.reopen_mappings.add(u32tmp);
+                grammar.reopen_mappings.insert(u32tmp);
             }
 
             u32tmp = 0;
@@ -841,7 +841,7 @@ public class BinaryGrammar implements GrammarParser {
                 }
             }
 
-            grammar.single_tags.set(t.hash, t);
+            grammar.single_tags.put(t.hash, t);
             grammar.single_tags_list.set(t.number, t);
             if (t.tag.length() == 1 && t.tag.charAt(0) == '*') {
                 grammar.tag_any = t.hash;
@@ -954,12 +954,12 @@ public class BinaryGrammar implements GrammarParser {
 
         if ((fields & (1 << 9)) != 0) {
             u32tmp = d_input.readInt();
-            grammar.delimiters = (SetGrammar) grammar.sets_by_contents.get(u32tmp);
+            grammar.delimiters = grammar.sets_by_contents.get(u32tmp);
         }
 
         if ((fields & (1 << 10)) != 0) {
             u32tmp = d_input.readInt();
-            grammar.soft_delimiters = (SetGrammar) grammar.sets_by_contents.get(u32tmp);
+            grammar.soft_delimiters = grammar.sets_by_contents.get(u32tmp);
         }
 
         u32tmp = 0;
@@ -1165,4 +1165,3 @@ public class BinaryGrammar implements GrammarParser {
     }
 
 }
-

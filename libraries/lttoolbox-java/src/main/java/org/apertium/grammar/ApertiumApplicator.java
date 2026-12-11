@@ -1050,4 +1050,3 @@ public class ApertiumApplicator  extends GrammarApplicator{
         cohort.readings.addAll(0, order); // C++ readings.insert(readings.begin(), order.begin(), order.end());
     }
 }
-

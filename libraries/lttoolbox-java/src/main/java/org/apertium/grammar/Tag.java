@@ -3,6 +3,7 @@ package org.apertium.grammar;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -20,11 +21,58 @@ public class Tag {
     
     final long UINT32_MAX = 4294967295L;
 
+    static Comparator<List<Tag>> compareTagVector = (a, b) -> {
+        int minSize = Math.min(a.size(), b.size());
+        for (int i = 0; i < minSize; i++) {
+            int cmp = Integer.compareUnsigned(a.get(i).hash, b.get(i).hash);
+            if (cmp != 0) {
+                return cmp;
+            }
+        }
+        return Integer.compare(a.size(), b.size());
+    };
+
+    public Tag(Tag o) {
+        this.comparison_op = o.comparison_op;
+        this.comparison_val = o.comparison_val;
+        this.type = o.type;
+        this.comparison_hash = o.comparison_hash;
+        this.dep_self = o.dep_self;
+        this.dep_parent = o.dep_parent;
+        this.hash = o.hash;
+        this.plain_hash = o.plain_hash;
+        this.number = o.number;
+        this.seed = o.seed;
+        this.tag = o.tag;
+        this.regexp = null;
+        {
+            if (o.vs_names != null) {
+                allocateVsNames();
+                vs_names = o.vs_names;
+            }
+            if (o.vs_sets != null) {
+                allocateVsSets();
+                vs_sets = o.vs_sets;
+            }
+            if (o.regexp != null) {
+                regexp = o.regexp;
+            }
+        }
+    }
+
+    public Tag() {
+
+    }
+
     void parseNumeric() {
         parseNumeric(false);
     }
 
     public PrintStream dump_hashes_out = null;
+
+    public boolean empty() {
+        return false;
+    }
 
     enum C_OPS {
         OP_NOP,
@@ -72,26 +120,26 @@ public class Tag {
             T_VARIABLE | T_LOCAL_VARIABLE | T_META | T_FAILFAST | T_CASE_INSENSITIVE | T_REGEXP | T_REGEXP_ANY |
             T_VARSTRING | T_SET | T_ENCL | T_SAME_BASIC | T_CONTEXT;
 
-    C_OPS comparison_op = C_OPS.OP_NOP;
-    double comparison_val = 0;
-    int type = 0;
-    int comparison_hash = 0;
-    int dep_self = 0;
+    C_OPS comparison_op;
+    double comparison_val;
+    int type;
+    int comparison_hash;
+    int dep_self;
 
-    long dep_parent = 0;
+    long dep_parent;
     int variable_hash = 0;
     int context_ref_pos = 0;
     int comparison_offset = 0;
 
-    int hash = 0;
-    int plain_hash = 0;
-    int number = 0;
-    int seed = 0;
+    int hash;
+    int plain_hash;
+    int number;
+    int seed;
     StringBuilder tag;
-    String tag_raw = "";
+    char[] tag_raw;
     List<SetGrammar> vs_sets;
     List<String> vs_names = new ArrayList<>();
-    Pattern regexp = null;
+    Pattern regexp;
 
     void parseTagRaw(char[] to, Grammar grammar) {
         type = 0;
@@ -114,7 +162,7 @@ public class Tag {
             }
         }
 
-        tag = new StringBuilder(to.toString());
+        tag = new StringBuilder(Arrays.toString(to));
 
         /* for (Pattern iter : grammar.regex_tags) {
             UErrorCode status = U_ZERO_ERROR;
@@ -412,5 +460,19 @@ public class Tag {
             type |= T_NUMERICAL;
         }
 
+    }
+
+    static void fill_tagvector(List<Tag> in, List<Tag> tags, boolean did, boolean special) {
+        for (Tag tag : in) {
+            if ((tag.type & T_NUMERICAL) != 0) {
+                did = true;
+            }
+            else {
+                if ((tag.type & T_SPECIAL) != 0) {
+                    special = true;
+                }
+                tags.addLast(tag);
+            }
+        }
     }
 }

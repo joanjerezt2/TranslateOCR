@@ -22,13 +22,14 @@ public class ContextualTest {
     public int barrier = 0;
     public int cbarrier = 0;
     public int jump_pos = POS_JUMP_POS.JUMP_MARK;
+    public int tmplIndex;
     ContextualTest tmpl = null;
     ContextualTest linked = null;
     List<ContextualTest> ors;
 
     static int POS_CAREFUL        = 1; // C
     int POS_NEGATE         = (1 <<  1); // Prefix NEGATE
-    int POS_NOT            = (1 <<  2); // Prefix NOT
+    static int POS_NOT            = (1 <<  2); // Prefix NOT
     int POS_SCANFIRST      = (1 <<  3); // *
     int POS_SCANALL        = (1 <<  4); // **
     int POS_ABSOLUTE       = (1 <<  5); // @
@@ -48,12 +49,12 @@ public class ContextualTest {
     int POS_DEP_DEEP       = (1 << 19); // * or **
     int POS_MARK_SET       = (1 << 20); // X
     int POS_JUMP           = (1 << 21); // x, jM, jA, jT, jCn
-    int POS_LOOK_DELETED   = (1 << 22); // D
-    int  POS_LOOK_DELAYED   = (1 << 23); // d
+    static int POS_LOOK_DELETED   = (1 << 22); // D
+    static int  POS_LOOK_DELAYED   = (1 << 23); // d
     int POS_TMPL_OVERRIDE  = (1 << 24);
     int POS_UNKNOWN        = (1 << 25); // ?
     int POS_RELATION       = (1 << 26); // r:
-    int POS_ATTACH_TO      = (1 << 27); // A
+    static int POS_ATTACH_TO      = (1 << 27); // A
     static int POS_NUMERIC_BRANCH = (1 << 28); // f
     int POS_BAG_OF_TAGS    = (1 << 29); // B
     int POS_DEP_GLOB       = (1 << 30); // pp or cc
@@ -64,9 +65,9 @@ public class ContextualTest {
     long POS_RIGHTMOST      = (1L << 35); // rr
     long POS_NO_BARRIER     = (1L << 36); // N
     long POS_WITH           = (1L << 37); // w
-    long POS_LOOK_IGNORED   = (1L << 38); // I
-    long POS_INACTIVE       = (1L << 39); // t
-    long  POS_ACTIVE         = (1L << 40); // T
+    static long POS_LOOK_IGNORED   = (1L << 38); // I
+    static long POS_INACTIVE       = (1L << 39); // t
+    static long  POS_ACTIVE         = (1L << 40); // T
 
     int MASK_POS_DEP       = POS_DEP_PARENT | POS_DEP_SIBLING | POS_DEP_CHILD | POS_DEP_GLOB;
     int MASK_POS_DEPREL    = MASK_POS_DEP | POS_RELATION;
@@ -103,6 +104,10 @@ public class ContextualTest {
         if (linked != null) {
             linked.markUsed(grammar);
         }
+    }
+
+    public void rehash() {
+
     }
 
     static class POS_JUMP_POS {
