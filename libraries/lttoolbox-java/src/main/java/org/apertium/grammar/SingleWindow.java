@@ -27,8 +27,8 @@ public class SingleWindow implements Pool.Recyclable {
     // Used by GrammarApplicator::runSingleRule so that it doesn't need to allocate a new one or edit a rule's actual list when applying a subrule of WITH
     List<Set<Cohort>> nested_rule_to_cohorts;
     Map<Integer, Integer> variables_set = new HashMap<>();
-    public Set<Integer> variables_rem;
-    public Set<Integer> variables_output;
+    public Set<Integer> variables_rem = new HashSet<>();
+    public Set<Integer> variables_output = new TreeSet<>();
     public Reading bag_of_tags;
 
     static Pool<SingleWindow> pool_swindows;
@@ -64,7 +64,7 @@ public class SingleWindow implements Pool.Recyclable {
         parent.cohort_map.put(cohort.global_number, cohort);
         parent.dep_window.put(cohort.global_number, cohort);
         if (cohort.local_number == 0) {
-            parent.cohort_map.put(0, cohort);
+            parent.cohort_map.put((long) 0, cohort);
         }
     }
 
@@ -90,7 +90,7 @@ public class SingleWindow implements Pool.Recyclable {
     @Override
     public void clear() {
         if (cohorts.size() > 1) {
-            for (Map.Entry<Integer, Integer> iter : parent.relation_map.entrySet()) {
+            for (Map.Entry<Integer, Long> iter : parent.relation_map.entrySet()) {
                 if (iter.getValue() <= cohorts.getLast().global_number) {
                     parent.relation_map.remove(iter.getKey(), iter.getValue());
                 }

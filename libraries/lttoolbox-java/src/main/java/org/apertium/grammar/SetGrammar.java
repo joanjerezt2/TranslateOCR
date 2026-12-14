@@ -1,6 +1,7 @@
 package org.apertium.grammar;
 
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -162,14 +163,14 @@ public class SetGrammar {
     }
 
     final boolean empty(){
-        return (ff_tags.isEmpty() && trie.isEmpty() && trie_special.isEmpty() && sets.isEmpty());
+        return (ff_tags.empty() && trie.isEmpty() && trie_special.isEmpty() && sets.isEmpty());
     }
 
     public void setName(int to){
         if (to == 0) {
             to = new Random().nextInt();
         }
-        cbuffers.addFirst(("_G_"+line+"_"+to+"_").toCharArray());
+        cbuffers.addFirst(("_G_" + line + "_" + to + "_").getBytes(StandardCharsets.UTF_8));
         name = Arrays.toString(Strings.cbuffers.getFirst());
     }
 
@@ -192,7 +193,7 @@ public class SetGrammar {
         trie_markused(trie);
         trie_markused(trie_special);
 
-        for (Tag tag : ff_tags) {
+        for (Tag tag : ff_tags.get()) {
             tag.markUsed();
         }
 

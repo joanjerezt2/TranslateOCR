@@ -70,9 +70,9 @@ public class GrammarApplicator {
     public int soft_limit = 300;
     public int hard_limit = 500;
     public List<Integer> sections = new ArrayList<>();
-    public List<Integer> valid_rules;
-    public List<Integer> trace_rules;
-    public List<Integer> debug_rules;
+    public IntervalVector valid_rules = new IntervalVector();
+    public IntervalVector trace_rules = new IntervalVector();
+    public IntervalVector debug_rules = new IntervalVector();
     public Map<Integer, Integer> variables = new HashMap<>();
     public int verbosity_level = 0;
     public int debug_level = 0;
@@ -272,11 +272,11 @@ public class GrammarApplicator {
             }
         }
 
-        if (!valid_rules.isEmpty()) {
-            List<Integer> vr = new ArrayList<>();
+        if (!valid_rules.empty()) {
+            IntervalVector vr = new IntervalVector();
             for (Rule iter : grammar.rule_by_number) {
                 if (valid_rules.contains(iter.line)) {
-                    vr.addLast(iter.number);
+                    vr.pushBack(iter.number);
                 }
             }
             valid_rules = vr;
@@ -335,7 +335,7 @@ public class GrammarApplicator {
             tag = generateVarstringTag(tag);
         }
 
-        byte[] it = grammar.sets_by_tag.get(tag.hash);
+        BitSet it = grammar.sets_by_tag.get(tag.hash);
         /* if (it != null) {
             reading.parent.possible_sets
             reading.parent.possible_sets.resize(std::max(reading.parent->possible_sets.size(), it->second.size()));

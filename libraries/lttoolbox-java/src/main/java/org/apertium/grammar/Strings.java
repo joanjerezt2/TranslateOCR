@@ -12,6 +12,9 @@ import java.util.List;
 public interface Strings {
 
     List<byte[]> cbuffers = new ArrayList<>();
+    List<String> gbuffers = new ArrayList<>();
+
+    int CG3_BUFFER_SIZE = 8192;
 
     char not_sign = '¬';
 
@@ -177,6 +180,42 @@ public interface Strings {
     int S_SET_ISECT_U = 0;
     int S_SET_SYMDIFF_U = 0;
 
+    int FL_NEAREST = 0,
+    FL_ALLOWLOOP = 0,
+    FL_DELAYED = 0,
+    FL_IMMEDIATE = 0,
+    FL_LOOKDELETED = 0,
+    FL_LOOKDELAYED = 0,
+    FL_UNSAFE = 0,
+    FL_SAFE = 0,
+    FL_REMEMBERX = 0,
+    FL_RESETX = 0,
+    FL_KEEPORDER = 0,
+    FL_VARYORDER = 0,
+    FL_ENCL_INNER = 0,
+    FL_ENCL_OUTER = 0,
+    FL_ENCL_FINAL = 0,
+    FL_ENCL_ANY = 0,
+    FL_ALLOWCROSS = 0,
+    FL_WITHCHILD = 0,
+    FL_NOCHILD = 0,
+    FL_ITERATE = 0,
+    FL_NOITERATE = 0,
+    FL_UNMAPLAST = 0,
+    FL_REVERSE = 0,
+    FL_SUB = 0,
+    FL_OUTPUT = 0,
+    FL_CAPTURE_UNIF = 0,
+    FL_REPEAT = 0,
+    FL_BEFORE = 0,
+    FL_AFTER = 0,
+    FL_IGNORED = 0,
+    FL_LOOKIGNORED = 0,
+    FL_NOMAPPED = 0,
+    FL_NOPARENT = 0,
+    FL_DETACH = 0,
+    FLAGS_COUNT = 0;
+
     String STR_TARGET = "TARGET" ;
     String STR_AND = "AND" ;
     String STR_IF = "IF" ;
@@ -272,3 +311,4 @@ public interface Strings {
     String STR_SAFE_SETPARENT = "safe-setparent" ;
     String STR_DUMMY = "__CG3_DUMMY_STRINGBIT__";
 }
+

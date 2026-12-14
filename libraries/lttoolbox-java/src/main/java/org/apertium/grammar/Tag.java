@@ -173,7 +173,7 @@ public class Tag {
                 }
             }
         } */
-        for (Tag iter : grammar.icase_tags) {
+        for (Tag iter : grammar.icase_tags.get()) {
             if (tag == iter.tag) {
                 type |= T_TEXTUAL;
             }

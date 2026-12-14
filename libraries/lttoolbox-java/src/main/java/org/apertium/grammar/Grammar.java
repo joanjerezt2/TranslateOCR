@@ -55,7 +55,7 @@ public class Grammar {
     public SortedVector<SetGrammar> maybe_used_sets = new SortedVector<>();
 
     public List<String> static_sets = new ArrayList<>();
-    public List<Pattern> regex_tags = new ArrayList<>();
+    public Set<Pattern> regex_tags = new HashSet<>();
     public SortedVector<Tag> icase_tags = new SortedVector<>(Comparator.comparingInt(tag -> tag.hash));
     Map<Integer, ContextualTest> templates = new HashMap<>();
     public Map<Integer, ContextualTest> contexts = new HashMap<>();
@@ -565,10 +565,10 @@ public class Grammar {
         return new Rule();
     }
 
-    /* void addRule(Rule rule) {
+    void addRule(Rule rule) {
         rule.number = rule_by_number.size();
         rule_by_number.addLast(rule);
-    } */
+    }
 
     Tag allocateTag(){
         return new Tag();
@@ -1213,7 +1213,7 @@ public class Grammar {
         s.type &= ~ST_USED;
 
         for (int i : s.sets) {
-            SetGrammar set = (SetGrammar) sets_by_contents.get(i);
+            SetGrammar set = sets_by_contents.get(i);
             setAdjustSets(set);
         }
     }
@@ -1225,7 +1225,7 @@ public class Grammar {
         test.is_used = false;
 
         if (test.target != 0) {
-            SetGrammar set = (SetGrammar) sets_by_contents.get(test.target);
+            SetGrammar set = sets_by_contents.get(test.target);
             test.target = set.number;
         }
         if (test.barrier != 0) {

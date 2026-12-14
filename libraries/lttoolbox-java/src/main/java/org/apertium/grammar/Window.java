@@ -20,15 +20,15 @@ public class Window{
     public int window_span = 0;
     public boolean flush_after;
 
-    Map<Integer, Cohort> cohort_map = new HashMap<>();
+    Map<Long, Cohort> cohort_map = new HashMap<>();
 
     /* - Eclipse Collections (IntObjectHashMap u IntIntHashMap): Implementa direccionamiento abierto (open addressing) con celdas contiguas en un arreglo nativo. Es lo más cercano al concepto "flat".
        - Fastutil (Int2ObjectOpenHashMap o Int2IntOpenHashMap): Altamente optimizado para rendimiento en Java, usa direccionamiento abierto y arrays nativos como contenedores planos.
        - Si no deseas dependencias externas y prefieres usar el SDK nativo, la única alternativa es: HashMap<Long, V>
      */
-    public Map<Integer, Integer> dep_map = new HashMap<>();
-    public Map<Integer, Cohort> dep_window = new HashMap<>();
-    public Map<Integer, Integer> relation_map = new HashMap<>();
+    public Map<Long, Long> dep_map = new HashMap<>();
+    public Map<Long, Cohort> dep_window = new HashMap<>();
+    public Map<Integer, Long> relation_map = new HashMap<>();
 
     public List<SingleWindow> previous;
     public SingleWindow current = null;

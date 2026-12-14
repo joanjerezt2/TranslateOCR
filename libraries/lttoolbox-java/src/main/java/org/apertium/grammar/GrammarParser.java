@@ -1,6 +1,5 @@
 package org.apertium.grammar;
 
-import java.io.FileNotFoundException;
 import java.util.regex.Pattern;
 
 /**
@@ -14,6 +13,5 @@ public interface GrammarParser {
     Pattern nrules = null;
     Pattern nrules_inv = null;
 
-    boolean parse_grammar(char[] filename);
-    // boolean parse_grammar(String s) throws FileNotFoundException;
+    int parse_grammar(char[] filename);
 }

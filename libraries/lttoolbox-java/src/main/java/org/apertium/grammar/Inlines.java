@@ -285,10 +285,10 @@ public class Inlines {
     static void insert_if_exists(BitSet cont, BitSet other) {
         // En Java, los objetos se pasan por referencia.
         // Comprobamos que 'other' no sea nulo y que contenga al menos un bit en 'true'.
-        if (other != null && !(other.length == 0)) {
+        if (other != null && !(other.isEmpty())) {
             // El méto-do .or() de Java realiza la operación Bitwise OR (cont |= other)
             // y expande automáticamente el tamaño interno de 'cont' si 'other' es más grande.
-            cont.or(BitSet.valueOf(other));
+            cont.or(other);
         }
     }
 

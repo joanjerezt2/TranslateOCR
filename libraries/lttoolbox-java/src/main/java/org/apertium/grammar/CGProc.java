@@ -198,7 +198,7 @@ public class CGProc {
                 parser = new TextualParser(grammar);
             }
 
-            if (!parser.parse_grammar(argv[optind].toCharArray())) {
+            if (parser.parse_grammar(argv[optind].toCharArray()) == 0) {
                 System.err.print("Error: Grammar could not be parsed - exiting!");
                 System.exit(EXIT_FAILURE);
             }
@@ -233,7 +233,7 @@ public class CGProc {
             if (!single_rule.isEmpty()) {
                 for (Rule rule : applicator.grammar.rule_by_number) {
                     if (Objects.equals(rule.name, single_rule)) {
-                        applicator.valid_rules.addLast(rule.number);
+                        applicator.valid_rules.pushBack(rule.number);
                     }
                 }
             }

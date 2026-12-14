@@ -20,12 +20,12 @@ public class Cohort implements Pool.Recyclable {
 
     public int type = 0;
     // ToDo: Get rid of global_number in favour of Cohort* relations
-    public int global_number = 0;
+    public long global_number = 0;
     public int local_number = 0;
     public int enclosed = 0;
     public Tag wordform = null;
-    public int dep_self = 0;
-    public int dep_parent = DEP_NO_PARENT;
+    public long dep_self = 0;
+    public long dep_parent = DEP_NO_PARENT;
     public int is_pleft = 0;
     public int is_pright = 0;
     public SingleWindow parent;
@@ -42,7 +42,7 @@ public class Cohort implements Pool.Recyclable {
     public List<Integer> dep_children;
     public BitSet possible_sets;
     public int relations;
-    public Map<Integer, Integer> relations_input;
+    public Map<Integer, Long> relations_input;
     public int line_number = 0;
 
     static int CT_ENCLOSED    = 1;
