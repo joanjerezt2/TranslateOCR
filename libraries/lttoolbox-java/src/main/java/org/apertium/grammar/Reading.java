@@ -1,7 +1,6 @@
 package org.apertium.grammar;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static org.apache.commons.lang3.StringUtils.EMPTY;
 import static org.apertium.grammar.Inlines.hash_value;
@@ -27,9 +26,9 @@ public class Reading implements Pool.Recyclable {
     public Reading next = null;
     public List<Integer> hit_by;
     public List<Integer> tags_list;
-    public List<Integer> tags;
-    public List<Integer> tags_plain;
-    public List<Integer> tags_textual;
+    public SortedVector<Integer> tags = new SortedVector<>();
+    public SortedVector<Integer> tags_plain = new SortedVector<>();
+    public SortedVector<Integer> tags_textual = new SortedVector<>();
     public Map<Integer, Tag> tags_numerical;
     static Pool<Reading> pool_readings;
 

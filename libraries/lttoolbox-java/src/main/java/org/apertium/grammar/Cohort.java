@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.apache.commons.lang3.StringUtils.EMPTY;
+import static org.apertium.grammar.Inlines.NUMERIC_MAX;
+import static org.apertium.grammar.Inlines.NUMERIC_MIN;
 import static org.apertium.grammar.Reading.free_reading;
 
 /**
@@ -53,39 +55,6 @@ public class Cohort implements Pool.Recyclable {
     static int CT_AP_UNKNOWN  = (1 <<  5);
     static int CT_IGNORED     = (1 <<  6);
 
-    public Cohort(SingleWindow p) {
-        this.parent = p;
-    }
-
-    public void setRelated() {
-        type |= CT_RELATED;
-        for (Reading r : readings) {
-            r.noprint = false;
-        }
-    }
-
-    public void appendReading(Reading read, List<Reading> readings) {
-        readings.addLast(read);
-        if (read.number == 0) {
-            read.number = readings.size() * 1000 + 1000;
-        }
-        type &= ~CT_NUM_CURRENT;
-    }
-
-    public void appendReading(Reading read) {
-        appendReading(read, readings);
-    }
-
-    public void unignoreAll() {
-        if (!ignored.isEmpty()) {
-            for (Reading r : ignored) {
-                r.deleted = false;
-                readings.add(r);
-            }
-            ignored.clear();
-        }
-    }
-
     static Cohort alloc_cohort(SingleWindow p) {
         Cohort c = pool_cohorts.get();
         if (c == null) {
@@ -95,6 +64,17 @@ public class Cohort implements Pool.Recyclable {
             c.parent = p;
         }
         return c;
+    }
+
+    static void free_cohort(Cohort c) {
+        if (c == null) {
+            return;
+        }
+        pool_cohorts.put(c);
+    }
+
+    public Cohort(SingleWindow p) {
+        this.parent = p;
     }
 
     @Override
@@ -156,11 +136,68 @@ public class Cohort implements Pool.Recyclable {
         prev = next = null;
     }
 
-    static void free_cohort(Cohort c) {
-        if (c == null) {
+    public void appendReading(Reading read, List<Reading> readings) {
+        readings.addLast(read);
+        if (read.number == 0) {
+            read.number = readings.size() * 1000 + 1000;
+        }
+        type &= ~CT_NUM_CURRENT;
+    }
+
+    public void appendReading(Reading read) {
+        appendReading(read, readings);
+    }
+
+    private void updateMinMax() {
+        if ((type & CT_NUM_CURRENT) != 0) {
             return;
         }
-        pool_cohorts.put(c);
-        c = null;
+        num_min.clear();
+        num_max.clear();
+        for (Reading rter : readings) {
+            for (Map.Entry<Integer, Tag> nter : rter.tags_numerical.entrySet()) {
+			    Tag tag = nter.getValue();
+                if (!num_min.containsKey(tag.comparison_hash) || tag.comparison_val < num_min.get(tag.comparison_hash)) {
+                    num_min.put(tag.comparison_hash, tag.comparison_val);
+                }
+                if (!num_max.containsKey(tag.comparison_hash) || tag.comparison_val > num_max.get(tag.comparison_hash)) {
+                    num_max.put(tag.comparison_hash, tag.comparison_val);
+                }
+            }
+        }
+        type |= CT_NUM_CURRENT;
+    }
+
+    public double getMin(int key) {
+        updateMinMax();
+        if (num_min.containsKey(key)) {
+            return num_min.get(key);
+        }
+        return NUMERIC_MIN;
+    }
+
+    public double getMax(int key) {
+        updateMinMax();
+        if (num_max.containsKey(key)) {
+            return num_max.get(key);
+        }
+        return NUMERIC_MAX;
+    }
+
+    public void setRelated() {
+        type |= CT_RELATED;
+        for (Reading r : readings) {
+            r.noprint = false;
+        }
+    }
+
+    public void unignoreAll() {
+        if (!ignored.isEmpty()) {
+            for (Reading r : ignored) {
+                r.deleted = false;
+                readings.add(r);
+            }
+            ignored.clear();
+        }
     }
 }

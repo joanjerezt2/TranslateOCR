@@ -173,12 +173,12 @@ public interface Strings {
 
     int S_IGNORE = 0;
     int S_OR = 3;
-    int S_PLUS = 0;
-    int S_MINUS = 0;
+    int S_PLUS = 4;
+    int S_MINUS = 5;
     int S_FAILFAST = 8;
-    int S_SET_DIFF = 0;
-    int S_SET_ISECT_U = 0;
-    int S_SET_SYMDIFF_U = 0;
+    int S_SET_DIFF = 9;
+    int S_SET_ISECT_U = 10;
+    int S_SET_SYMDIFF_U = 11;
 
     int FL_NEAREST = 0,
     FL_ALLOWLOOP = 0,
@@ -311,4 +311,3 @@ public interface Strings {
     String STR_SAFE_SETPARENT = "safe-setparent" ;
     String STR_DUMMY = "__CG3_DUMMY_STRINGBIT__";
 }
-
