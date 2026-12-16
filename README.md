@@ -1,10 +1,13 @@
 # TranslateOCR
 
 ## License
-(c) 2026 - 2027 Joan Jerez, ToBeIT
+(c) 2027-2030 Joan Jerez
 GPL 3
 
-(c) 2023 - 2024 Joan Jerez
+(c) 2026 Joan Jerez, ToBeIT
+GPL 3
+
+(c) 2023 - 2024 Joan Jerez, UOC
 GPL 3
 
 Portions of code:
@@ -26,37 +29,21 @@ Main page: https://wiki.apertium.org/wiki/Main_Page
 
 List of language pairs: https://wiki.apertium.org/wiki/List_of_language_pairs
 
-### English
-
-1. [ ] English <-\> Catalan            `Version 22/02/2016`
-2. [ ] English <-\> Spanish            `Version 22/02/2016`
-3. [ ] Welsh -> English                  `Version`
-4. [ ] Serbo-Croatian -> English  `Version`
-5. [ ] Icelandic -> English             `Version`
-
 ### Romanic
 
-1. [ ] Spanish <-\> Catalan             `Version 22/02/2016`
-2. [ ] French <-\> Catalan               `Version 08/12/2012`
-3. [ ] Spanish <-\> Portuguese      `Version 22/02/2016`
-4. [ ] Catalan <-\> Italian                `Version 08/12/2012`
-5. [x] French <-\> Spanish             `Version 08/12/2012`
-6. [ ] Romanian <-\> Catalan        `Version`
-7. [ ] Portuguese <-\> Catalan      `Version 22/12/2012`
+1. [x] Spanish <-\> Catalan             `2.2.0`
+2. [x] French <-\> Catalan               `1.10.0`
+3. [x] Spanish <-\> Portuguese      `1.1.6`
+4. [x] Catalan <-\> Italian                `1.1.0`
+5. [x] French <-\> Spanish             `0.9.4`
+6. [x] Romanian <-\> Catalan        `1.0.0`
+7. [x] Portuguese <-\> Catalan      `0.10.1`
 
 ### Nordic
 
-1. [ ] Swedish <-\> Danish             `Version 08/12/2012`
-2. [ ] Icelandic <-\> Swedish          `Version`
-3. [ ] Danish <-\> Norwegian        `Version`
-4. [ ] Swedish <-\> Norwegian      `Version`
-
-### Slavic
-
-1. [ ] Serbocroatian <-\> Slovenian              `Version`
-2. [ ] Macedonian <-\> Bulgarian                 `Version`
-3. [ ] Belarusian <-\> Russian                        `Version`
-4. [ ] Russian <-\> Ukrainian                          `Version`
+1. [x] Swedish <-\> Danish             `0.8.1`
+2. [x] Danish <-\> Norwegian        `1.5.1`
+3. [x] Swedish <-\> Norwegian      `0.4.0`
 
 ## Language support (Firefox Translation)
 
