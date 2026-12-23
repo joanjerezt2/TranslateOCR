@@ -44,25 +44,25 @@ public class Grammar {
     String cmdargs_override;
 
     public List<Tag> single_tags_list = new ArrayList<>();
-    public Map<Integer, Tag> single_tags = new HashMap<>();
+    public Map<Long, Tag> single_tags = new HashMap<>();
 
     public List<SetGrammar> sets_list = new ArrayList<>();
     public SortedVector<SetGrammar> sets_all = new SortedVector<>();
-    public Map<Integer, Integer> sets_by_name = new HashMap<>();
+    public Map<Long, Long> sets_by_name = new HashMap<>();
     public Map<String, Integer> set_name_seeds = new HashMap<>();
-    public Map<Integer, SetGrammar> sets_by_contents = new HashMap<>();
-    public Map<Integer, Integer>  set_alias = new HashMap<>();
+    public Map<Long, SetGrammar> sets_by_contents = new HashMap<>();
+    public Map<Integer, Long> set_alias = new HashMap<>();
     public SortedVector<SetGrammar> maybe_used_sets = new SortedVector<>();
 
     public List<String> static_sets = new ArrayList<>();
     public Set<Pattern> regex_tags = new HashSet<>();
-    public SortedVector<Tag> icase_tags = new SortedVector<>(Comparator.comparingInt(tag -> tag.hash));
-    Map<Integer, ContextualTest> templates = new HashMap<>();
-    public Map<Integer, ContextualTest> contexts = new HashMap<>();
+    public SortedVector<Tag> icase_tags = new SortedVector<>(Comparator.comparingLong(tag -> tag.hash));
+    Map<Long, ContextualTest> templates = new HashMap<>();
+    public Map<Long, ContextualTest> contexts = new HashMap<>();
 
-    public Map<Integer, List<Integer>> rules_by_set = new HashMap<>();
-    public Map<Integer, List<Integer>> rules_by_tag = new HashMap<>();
-    public Map<Integer, BitSet> sets_by_tag = new HashMap<>();
+    public Map<Long, List<Integer>> rules_by_set = new HashMap<>();
+    public Map<Long, List<Integer>> rules_by_tag = new HashMap<>();
+    public Map<Long, BitSet> sets_by_tag = new HashMap<>();
 
     public List<Integer> rules_any = new ArrayList<>();
     public BitSet sets_any = null;
@@ -70,14 +70,14 @@ public class Grammar {
     public SetGrammar delimiters;
     public SetGrammar soft_delimiters;
     public SetGrammar text_delimiters;
-    public int tag_any = 0;
-    public List<Integer> preferred_targets = new ArrayList<>();
+    public long tag_any = 0;
+    public List<Long> preferred_targets = new ArrayList<>();
     public SortedVector<Integer> reopen_mappings = new SortedVector<>();
-    public Map<Integer, Integer> parentheses = new HashMap<>();
-    public Map<Integer, Integer> parentheses_reverse = new HashMap<>();
+    public Map<Long, Long> parentheses = new HashMap<>();
+    public Map<Long, Long> parentheses_reverse = new HashMap<>();
 
     public List<Integer> sections = new ArrayList<>();
-    public Map<Integer, Integer> anchors = new HashMap<>();
+    public Map<Long, Integer> anchors = new HashMap<>();
 
     public List<Rule> rule_by_number = new ArrayList<>();
     public List<Rule> before_sections = new ArrayList<>();
@@ -125,7 +125,7 @@ public class Grammar {
             }
 
             if (all_tags) {
-                for (int i : to.sets) {
+                for (Long i : to.sets) {
                     SetGrammar s = getSet(i);
                     maybe_used_sets.insert(s);
                     List<Tag> tv = trie_getTagList(s.getNonEmpty());
@@ -213,9 +213,9 @@ public class Grammar {
             }
         }
 
-        int chash = to.rehash();
+        Long chash = to.rehash();
         if(is_not_internal(to.name)) {
-            int nhash = hash_value(to.name);
+            long nhash = hash_value(to.name);
             if (sets_by_name.containsKey(nhash)) {
                 SetGrammar a = sets_by_contents.get(sets_by_name.get(nhash));
                 if (a == to || Objects.equals(a.hash, to.hash)) {
@@ -273,13 +273,13 @@ public class Grammar {
         to = sets_by_contents.get(chash);
     }
 
-    SetGrammar getSet(int which) {
+    SetGrammar getSet(Long which) {
         SetGrammar iter = sets_by_contents.get(which);
         if (iter != null) {
             return iter;
         }
         else {
-            int iter_e = sets_by_name.get(which);
+            long iter_e = sets_by_name.get(which);
             if (iter_e != -1) {
                 SetGrammar citer = sets_by_contents.get(iter_e);
                 if (citer != null) {
@@ -375,13 +375,13 @@ public class Grammar {
         for (String pfx : pfxs) {
             name = pfx;
             name = name.concat(_name);
-            int nhash = hash_value(name);
+            long nhash = hash_value(name);
             tset = getSet(nhash);
             if (tset != null) {
                 tset.setName(sets_by_contents.size());
             }
 
-            int snit = set_name_seeds.get(name);
+            long snit = set_name_seeds.get(name);
             if (snit != -1) {
                 nhash += snit;
                 set_name_seeds.remove(name);
@@ -409,7 +409,7 @@ public class Grammar {
         if (s.number == 0) {
             if (sets_list.isEmpty() || sets_list.getFirst() != s) {
                 if (!s.sets.isEmpty()) {
-                    for (int sit : s.sets) {
+                    for (Long sit : s.sets) {
                         addSetToList(getSet(sit));
                     }
                 }
@@ -430,13 +430,13 @@ public class Grammar {
         sets_list.addFirst(set_c);
     }
 
-    public Integer removeNumericTags(int s) {
+    public Long removeNumericTags(Long s) {
         SetGrammar set = getSet(s);
         if (!set.sets.isEmpty()) {
             boolean did = false;
-            List<Integer> sets = set.sets;
-            for (int i : sets) {
-                int ns = removeNumericTags(i);
+            List<Long> sets = set.sets;
+            for (long i : sets) {
+                long ns = removeNumericTags(i);
                 if (ns == 0) {
                     set = getSet(i);
                     System.err.printf("Error: Removing numeric tags for branch resulted in set %S on line %d being empty!\n", set.name, set.line);
@@ -529,7 +529,7 @@ public class Grammar {
     }
 
     void getTags(SetGrammar set, Set<List<Tag>> rv) {
-        for (int s : set.sets) {
+        for (Long s : set.sets) {
             getTags(getSet(s), rv);
         }
         List<Tag> tv = new ArrayList<>();
@@ -550,8 +550,8 @@ public class Grammar {
             theTags.addLast(single_tags.get(tag_any));
         }
         else if (!theSet.sets.isEmpty()) {
-            for (int iter : theSet.sets) {
-                theTags = getTagList_Any(sets_list.get(iter), theTags);
+            for (long iter : theSet.sets) {
+                theTags = getTagList_Any(sets_list.get((int) iter), theTags);
             }
         }
         else {
@@ -584,8 +584,8 @@ public class Grammar {
             System.exit(1);
         }
 
-        int thash = hash_value(txt);
-        for(Map.Entry<Integer, Tag> it: single_tags.entrySet()){
+        long thash = hash_value(txt);
+        for(Map.Entry<Long, Tag> it: single_tags.entrySet()){
             if(it.getKey() == thash && !it.getValue().empty() && it.getValue().tag.toString().equals(txt)){
                 return it.getValue();
             }
@@ -597,9 +597,9 @@ public class Grammar {
     }
 
     private Tag addTag(Tag tag) {
-        int hash = tag.rehash();
+        long hash = tag.rehash();
         for (int seed = 0; seed < 10000; ++seed) {
-            int ih = hash + seed;
+            long ih = hash + seed;
             if (single_tags.containsKey(ih)) {
                 Tag t = single_tags.get(ih);
                 if (t == tag) {
@@ -658,7 +658,7 @@ public class Grammar {
             addContextualTest(it);
         }
 
-        for (int seed = 0; seed < 1000; ++seed) {
+        for (long seed = 0; seed < 1000; ++seed) {
             ContextualTest cit = contexts.get(t.hash + seed);
             if (cit == null) {
                 contexts.put(t.hash + seed, t);
@@ -678,7 +678,7 @@ public class Grammar {
     }
 
     void addTemplate(ContextualTest test, String name) {
-        int cn = hash_value(name);
+        long cn = hash_value(name);
         if (templates.containsKey(cn)) {
             System.err.printf("Error: Redefinition attempt for template '%S' on line %d!\n", name, lines);
             System.exit(1);
@@ -687,7 +687,7 @@ public class Grammar {
     }
 
     public void addAnchor(String to, int at, boolean primary) {
-        int ah = allocateTag(to).hash;
+        long ah = allocateTag(to).hash;
         boolean it = anchors.containsKey(ah);
         if (primary && !it) {
             System.err.printf("Error: Redefinition attempt for anchor '%S' on line %d!\n", to, lines);
@@ -707,7 +707,7 @@ public class Grammar {
     }
 
     public void reindex(boolean unused_sets, boolean used_tags) {
-        for (Map.Entry<Integer, SetGrammar> dset : sets_by_contents.entrySet()) {
+        for (Map.Entry<Long, SetGrammar> dset : sets_by_contents.entrySet()) {
             if (dset.getValue().number == Integer.MAX_VALUE) {
                 dset.getValue().type |= ST_USED;
                 continue;
@@ -719,7 +719,7 @@ public class Grammar {
         }
 
         for (String sset : static_sets) {
-            int sh = hash_value(sset);
+            Long sh = hash_value(sset);
             if (set_alias.containsValue(sh)) {
                 System.err.printf("Error: Static set %S is an alias; only real sets may be made static!\n", sset);
                 System.exit(1);
@@ -802,12 +802,12 @@ public class Grammar {
             }
         }
 
-        for (Map.Entry<Integer, Integer> it : parentheses.entrySet()) {
+        for (Map.Entry<Long, Long> it : parentheses.entrySet()) {
             single_tags.get(it.getKey()).markUsed();
             single_tags.get(it.getValue()).markUsed();
         }
 
-        for (int it : preferred_targets) {
+        for (long it : preferred_targets) {
             single_tags.get(it).markUsed();
         }
 
@@ -860,15 +860,15 @@ public class Grammar {
                 text_delimiters.markUsed(this);
             }
 
-            Map<Integer, ContextualTest> tosave = new HashMap<>();
-            for (Map.Entry<Integer, ContextualTest> cntx : templates.entrySet()) {
+            Map<Long, ContextualTest> tosave = new HashMap<>();
+            for (Map.Entry<Long, ContextualTest> cntx : templates.entrySet()) {
                 if (cntx.getValue().is_used) {
                     tosave.put(cntx.getKey(), cntx.getValue());
                 }
             }
             templates = tosave;
             tosave.clear();
-            for (Map.Entry<Integer, ContextualTest> cntx : contexts.entrySet()) {
+            for (Map.Entry<Long, ContextualTest> cntx : contexts.entrySet()) {
                 if (cntx.getValue().is_used) {
                     tosave.put(cntx.getKey(), cntx.getValue());
                 }
@@ -878,7 +878,7 @@ public class Grammar {
 
         if (unused_sets) {
             System.out.print("Unused sets:\n");
-            for (Map.Entry<Integer, SetGrammar> rset : sets_by_contents.entrySet()) {
+            for (Map.Entry<Long, SetGrammar> rset : sets_by_contents.entrySet()) {
                 SetGrammar second = rset.getValue();
                 if ((second.type & ST_USED) == 0 && !second.name.isEmpty() && !maybe_used_sets.contains(second)) {
                     if (is_not_internal(second.name)) {
@@ -892,14 +892,14 @@ public class Grammar {
 
         // Stuff below this line is not optional...
 
-        for (Map.Entry<Integer, SetGrammar> tset : sets_by_contents.entrySet()) {
+        for (Map.Entry<Long, SetGrammar> tset : sets_by_contents.entrySet()) {
             SetGrammar second = tset.getValue();
             if ((second.type & ST_USED) != 0) {
                 addSetToList(second);
             }
         }
 
-        for (Map.Entry<Integer, Tag> iter_tags : single_tags.entrySet()) {
+        for (Map.Entry<Long, Tag> iter_tags : single_tags.entrySet()) {
             Tag tag = iter_tags.getValue();
             if (tag.tag.charAt(0) == mapping_prefix) {
                 tag.type |= T_MAPPING;
@@ -936,7 +936,7 @@ public class Grammar {
             if (rule.target != 0) {
                 SetGrammar set;
                 if (is_binary) {
-                    set = sets_list.get(rule.target);
+                    set = sets_list.get((int) rule.target);
                 } else {
                     set = sets_by_contents.get(rule.target);
                     rule.target = set.number;
@@ -990,13 +990,13 @@ public class Grammar {
 
         for (SetGrammar to : sets_list) {
             if ((to.type & ST_STATIC) != 0) {
-                int nhash = hash_value(to.name);
-                int cnum = to.number;
+                long nhash = hash_value(to.name);
+                Long cnum = to.number;
 
                 if (sets_by_name.get(nhash) == -1) {
                     sets_by_name.put(nhash, cnum);
-                } else if (cnum != sets_list.get(sets_by_name.get(nhash)).number) {
-                    SetGrammar a = sets_list.get(sets_by_name.get(nhash));
+                } else if (cnum != sets_list.get(sets_by_name.get(nhash).intValue()).number) {
+                    SetGrammar a = sets_list.get(sets_by_name.get(nhash).intValue());
                     if (Objects.equals(a.name, to.name)) {
                         System.err.printf("Error: Static set %S already defined. Redefinition attempted!\n", a.name);
                         System.exit(1);
@@ -1030,18 +1030,18 @@ public class Grammar {
         while (did) {
             did = false;
             for (SetGrammar set : sets_list) {
-                if (sets_vstr.get(set.number)) {
+                if (sets_vstr.get((int) set.number)) {
                     continue;
                 }
-                for (int iset : set.sets) {
-                    if (sets_vstr.get(iset)) {
-                        sets_vstr.set(set.number);
+                for (long iset : set.sets) {
+                    if (sets_vstr.get((int) iset)) {
+                        sets_vstr.set((int) set.number);
                         did = true;
                         break;
                     }
                 }
                 if (trie_hasType(set.trie, T_VARSTRING) || trie_hasType(set.trie_special, T_VARSTRING)) {
-                    sets_vstr.set(set.number);
+                    sets_vstr.set((int) set.number);
                     did = true;
                 }
             }
@@ -1053,7 +1053,7 @@ public class Grammar {
         while (did) {
             did = false;
 
-            for (Map.Entry<Integer, ContextualTest> cntx : contexts.entrySet()){
+            for (Map.Entry<Long, ContextualTest> cntx : contexts.entrySet()){
                 ContextualTest t = cntx.getValue();
                 if (nk.contains(t)) {
                     continue;
@@ -1067,27 +1067,27 @@ public class Grammar {
                     did |= nk.add(t);
                     continue;
                 }
-                if (t.target != 0 && (sets_list.get(t.target).type & MASK_ST_UNIFY) != 0){
+                if (t.target != 0 && (sets_list.get((int) t.target).type & MASK_ST_UNIFY) != 0){
                     did |= nk.add(t);
                     continue;
                 }
-                if (t.target != 0 && sets_vstr.get(t.target)) {
+                if (t.target != 0 && sets_vstr.get((int) t.target)) {
                     did |= nk.add(t);
                     continue;
                 }
-                if (t.barrier != 0 && (sets_list.get(t.barrier).type & MASK_ST_UNIFY) != 0){
+                if (t.barrier != 0 && (sets_list.get((int) t.barrier).type & MASK_ST_UNIFY) != 0){
                     did |= nk.add(t);
                     continue;
                 }
-                if (t.barrier != 0 && sets_vstr.get(t.barrier)) {
+                if (t.barrier != 0 && sets_vstr.get((int) t.barrier)) {
                     did |= nk.add(t);
                     continue;
                 }
-                if (t.cbarrier != 0 && ((sets_list.get(t.cbarrier).type & MASK_ST_UNIFY) != 0)){
+                if (t.cbarrier != 0 && ((sets_list.get((int) t.cbarrier).type & MASK_ST_UNIFY) != 0)){
                     did |= nk.add(t);
                     continue;
                 }
-                if (t.cbarrier != 0 && sets_vstr.get(t.cbarrier)) {
+                if (t.cbarrier != 0 && sets_vstr.get((int) t.cbarrier)) {
                     did |= nk.add(t);
                 }
             }
@@ -1100,12 +1100,12 @@ public class Grammar {
             }
             /* While this is a good indication that the unified set is used in the target, it is not 100%
              */
-            if (r.target != 0 && (sets_list.get(r.target).type & MASK_ST_UNIFY) != 0){
+            if (r.target != 0 && (sets_list.get((int) r.target).type & MASK_ST_UNIFY) != 0){
                 continue;
             }
             //
-            boolean needs = r.sublist != null && sets_vstr.get(r.sublist.number);
-            if (r.maplist != null && sets_vstr.get(r.maplist.number)) {
+            boolean needs = r.sublist != null && sets_vstr.get((int) r.sublist.number);
+            if (r.maplist != null && sets_vstr.get((int) r.maplist.number)) {
                 needs = true;
             }
             if (r.dep_target != null && nk.contains(r.dep_target)) {
@@ -1134,7 +1134,7 @@ public class Grammar {
         }
 
         if (used_tags) {
-            for (Map.Entry<Integer, Tag> iter_tags : single_tags.entrySet()) {
+            for (Map.Entry<Long, Tag> iter_tags : single_tags.entrySet()) {
                 Tag tag = iter_tags.getValue();
                 if ((tag.type & T_USED) != 0) {
                     String tmp = tag.toString();
@@ -1162,17 +1162,17 @@ public class Grammar {
         trie_indexToRule(s.trie, this, r);
         trie_indexToRule(s.trie_special, this, r);
 
-        for (int i : s.sets) {
-            SetGrammar set = sets_list.get(i);
+        for (long i : s.sets) {
+            SetGrammar set = sets_list.get((int) i);
             indexSetToRule(r, set);
         }
     }
 
-    private void indexTagToRule(int tagAny, int r) {
+    private void indexTagToRule(long tagAny, int r) {
         rules_by_tag.get(tagAny).add(r);
     }
 
-    private void trie_indexToSet(SortedMap<Tag, TrieNodeT> trie, Grammar grammar, int r) {
+    private void trie_indexToSet(SortedMap<Tag, TrieNodeT> trie, Grammar grammar, long r) {
         for (Map.Entry<Tag, TrieNodeT> kv : trie.entrySet()) {
             grammar.indexTagToSet(kv.getKey().hash, r);
             if (kv.getValue().trie != null) {
@@ -1181,7 +1181,7 @@ public class Grammar {
         }
     }
 
-    private void indexSets(int r, SetGrammar s) {
+    private void indexSets(long r, SetGrammar s) {
         if ((s.type & (ST_SPECIAL | ST_TAG_UNIFY)) != 0) {
             indexTagToSet(tag_any, r);
             return;
@@ -1190,20 +1190,20 @@ public class Grammar {
         trie_indexToSet(s.trie, this, r);
         trie_indexToSet(s.trie_special, this, r);
 
-        for (int i : s.sets) {
-            SetGrammar set = sets_list.get(i);
+        for (long i : s.sets) {
+            SetGrammar set = sets_list.get((int) i);
             indexSets(r, set);
         }
     }
 
-    private void indexTagToSet(int tagAny, int r) {
+    private void indexTagToSet(long tagAny, long r) {
         /* En este caso concreto, el resize en C++ se usa únicamente para inicializar el tamaño del nuevo dynamic_bitset al insertarlo en el mapa.
         En Java, puedes reemplazar to-do el bloque if por computeIfAbsent, pasándole sets_list.size() directamente al constructor de BitSet.
         En este caso concreto, el resize en C++ se usa únicamente para inicializar el tamaño del nuevo dynamic_bitset al insertarlo en el mapa.
         En Java, puedes reemplazar to-do el bloque if por computeIfAbsent, pasándole sets_list.size() directamente al constructor de BitSet.
          */
 
-        sets_by_tag.computeIfAbsent(tagAny, k -> new BitSet(sets_list.size())).set(r);
+        sets_by_tag.computeIfAbsent(tagAny, k -> new BitSet(sets_list.size())).set((int) r);
     }
 
     private void setAdjustSets(SetGrammar s) {
@@ -1212,7 +1212,7 @@ public class Grammar {
         }
         s.type &= ~ST_USED;
 
-        for (int i : s.sets) {
+        for (Long i : s.sets) {
             SetGrammar set = sets_by_contents.get(i);
             setAdjustSets(set);
         }
@@ -1262,7 +1262,7 @@ public class Grammar {
             u32tmp = d_input.readInt();
             if (u32tmp != 0) {
                 if (!node.trie.isEmpty()) {
-                    node.trie = new TreeMap<>(Comparator.comparingInt(tag -> tag.hash));
+                    node.trie = new TreeMap<>(Comparator.comparingLong(tag -> tag.hash));
                 }
                 trie_unserialize(node.trie, input, grammar, u32tmp);
             }

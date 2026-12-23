@@ -1,9 +1,6 @@
 package org.apertium.grammar;
 
-import java.util.BitSet;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static org.apache.commons.lang3.StringUtils.EMPTY;
 import static org.apertium.grammar.Inlines.NUMERIC_MAX;
@@ -20,6 +17,14 @@ public class Cohort implements Pool.Recyclable {
     public static final int DEP_NO_PARENT = Integer.MAX_VALUE;
     static Pool<Cohort> pool_cohorts;
 
+    static int CT_ENCLOSED    = 1;
+    static int CT_RELATED     = (1 <<  1);
+    static int CT_REMOVED     = (1 <<  2);
+    static int CT_NUM_CURRENT = (1 <<  3);
+    static int CT_DEP_DONE    = (1 <<  4);
+    static int CT_AP_UNKNOWN  = (1 <<  5);
+    static int CT_IGNORED     = (1 <<  6);
+
     public int type = 0;
     // ToDo: Get rid of global_number in favour of Cohort* relations
     public long global_number = 0;
@@ -28,32 +33,24 @@ public class Cohort implements Pool.Recyclable {
     public Tag wordform = null;
     public long dep_self = 0;
     public long dep_parent = DEP_NO_PARENT;
-    public int is_pleft = 0;
-    public int is_pright = 0;
+    public long is_pleft = 0;
+    public long is_pright = 0;
     public SingleWindow parent;
     public String text;
     public String wblank;
     public Cohort prev = null;
     public Cohort next = null;
     public Reading wread = null;
-    public List<Reading> readings;
-    public List<Reading>  deleted;
-    public List<Reading>  delayed;
-    public List<Reading>  ignored;
-    public Map<Integer, Double> num_max, num_min;
-    public List<Integer> dep_children;
+    public List<Reading> readings = new ArrayList<>();
+    public List<Reading> deleted = new ArrayList<>();
+    public List<Reading> delayed = new ArrayList<>();
+    public List<Reading> ignored = new ArrayList<>();
+    public Map<Long, Double> num_max = new HashMap<>(), num_min = new HashMap<>();
+    public List<Integer> dep_children = new ArrayList<>();
     public BitSet possible_sets;
-    public int relations;
-    public Map<Integer, Long> relations_input;
+    public Map<Long, SortedVector<Long>> relations = new HashMap<>();
+    public Map<Long, SortedVector<Long>> relations_input = new HashMap<>();
     public int line_number = 0;
-
-    static int CT_ENCLOSED    = 1;
-    static int CT_RELATED     = (1 <<  1);
-    static int CT_REMOVED     = (1 <<  2);
-    static int CT_NUM_CURRENT = (1 <<  3);
-    static int CT_DEP_DONE    = (1 <<  4);
-    static int CT_AP_UNKNOWN  = (1 <<  5);
-    static int CT_IGNORED     = (1 <<  6);
 
     static Cohort alloc_cohort(SingleWindow p) {
         Cohort c = pool_cohorts.get();
@@ -103,7 +100,7 @@ public class Cohort implements Pool.Recyclable {
         num_min.clear();
         dep_children.clear();
         possible_sets = null;
-        relations = 0;
+        relations = new HashMap<>();
         relations_input = new HashMap<>();
 
         for (Reading iter : readings) {
@@ -168,7 +165,7 @@ public class Cohort implements Pool.Recyclable {
         type |= CT_NUM_CURRENT;
     }
 
-    public double getMin(int key) {
+    public double getMin(long key) {
         updateMinMax();
         if (num_min.containsKey(key)) {
             return num_min.get(key);
@@ -176,7 +173,7 @@ public class Cohort implements Pool.Recyclable {
         return NUMERIC_MIN;
     }
 
-    public double getMax(int key) {
+    public double getMax(long key) {
         updateMinMax();
         if (num_max.containsKey(key)) {
             return num_max.get(key);
@@ -199,5 +196,9 @@ public class Cohort implements Pool.Recyclable {
             }
             ignored.clear();
         }
+    }
+
+    public void addChild(long depSelf) {
+
     }
 }

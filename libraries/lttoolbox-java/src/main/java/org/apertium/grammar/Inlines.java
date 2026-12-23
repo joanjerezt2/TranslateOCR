@@ -14,10 +14,10 @@ public class Inlines {
     static double NUMERIC_MAX = ((1L<< 48L) - 1);
     static int CG3_HASH_SEED = 705577479;
 
-    static int hash_value(Long l){
-        return SuperFastHash(l.toString().toCharArray(), l.toString().length());
+    static long hash_value(Long l){
+        return SuperFastHash(l.toString(), l.toString().length());
     }
-    static int hash_value(int c, int h) {
+    static long hash_value(long c, long h) {
         if (h == 0) {
             h = CG3_HASH_SEED;
         }
@@ -28,15 +28,15 @@ public class Inlines {
         return h;
     }
 
-    static int hash_value(String s, int hash) {
+    static long hash_value(String s, long hash) {
         return hash_value(s.toCharArray(), hash, 0);
     }
 
-    public static int hash_value(String s) {
+    public static long hash_value(String s) {
         return hash_value(s, 0);
     }
 
-    public static int hash_value(char[] str, int hash, int len) {
+    public static long hash_value(char[] str, long hash, int len) {
         if (hash == 0) {
             hash = new Random().nextInt();
         }
@@ -46,20 +46,20 @@ public class Inlines {
         return Inlines.SuperFastHash(str, len, hash);
     }
 
-    static int SuperFastHash(char[] data){
+    static long SuperFastHash(char[] data){
         return SuperFastHash(data, 0, CG3_HASH_SEED);
     }
 
-    static int SuperFastHash(char[] data, int length){
-        return SuperFastHash(data, length, CG3_HASH_SEED);
+    static long SuperFastHash(String data, int length){
+        return SuperFastHash(data.toCharArray(), length, CG3_HASH_SEED);
     }
 
-    static int SuperFastHash(char[] data, int len, int hash) {
+    static long SuperFastHash(char[] data, int len, long hash) {
         if (hash == 0) {
             hash = len;
         }
-        int tmp;
-        int rem;
+        long tmp;
+        long rem;
 
         if (len == 0 || data == null) {
             return 0;
@@ -158,7 +158,7 @@ public class Inlines {
         return s;
     }
 
-    private static boolean ISNL(char c) {
+    static boolean ISNL(char c) {
         return (
                 c == 0x2028L    // Unicode Line Seperator
                 || c == 0x2029L // Unicode Paragraph Seperator
@@ -311,6 +311,70 @@ public class Inlines {
         return (s.charAt(0) != '_' || s.charAt(1) != 'G' || s.charAt(2) != '_');
     }
 
+    private static int atoi(String s) {
+        int i = 0;
+        int len = s.length();
+        while (i < len && Character.isWhitespace(s.charAt(i))) {
+            i++;
+        }
+        int start = i;
+        if (i < len && (s.charAt(i) == '+' || s.charAt(i) == '-')) {
+            i++;
+        }
+        while (i < len && Character.isDigit(s.charAt(i))) {
+            i++;
+        }
+        if (start == i || (start + 1 == i && !Character.isDigit(s.charAt(start)))) {
+            return 0; // Mismo comportamiento que atoi() cuando no hay dígitos
+        }
+        return Integer.parseInt(s.substring(start, i));
+    }
 
+    public static void GAppSetOpts_ranged(String value, IntervalVector cont){
+        GAppSetOpts_ranged(value, cont, true);
+    }
+
+    public static void GAppSetOpts_ranged(String value, IntervalVector cont, boolean fill) {
+        cont.clear();
+        boolean had_range = false;
+
+        // Si input puede venir vacío o nulo, conviene protegerlo antes:
+        if (value != null && !value.isEmpty()) {
+            for (String part : value.split(",")) {
+                if (part.isEmpty()) {
+                    continue;
+                }
+                int delim = part.indexOf('-');
+                int low;
+                int high;
+
+                if (delim != -1) {
+                    had_range = true;
+                    low = Math.abs(atoi(part.substring(0, delim)));
+                    high = Math.abs(atoi(part.substring(delim + 1)));
+                } else {
+                    low = Math.abs(atoi(part));
+                    high = low;
+                }
+
+                for (; low <= high; low++) {
+                    cont.insert(low);
+                }
+            }
+        }
+
+        if (cont.size() == 1 && !had_range && fill) {
+            long val = cont.front();
+            cont.clear();
+            for (int i = 1; i <= val; ++i) {
+                cont.pushBack(i);
+            }
+        }
+    }
+
+    public static long make_64(int hi, int low) {
+        return ((long) hi << 32) | low;
+
+    }
 }
 

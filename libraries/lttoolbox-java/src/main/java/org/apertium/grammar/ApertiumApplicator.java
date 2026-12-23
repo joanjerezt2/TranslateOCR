@@ -42,9 +42,9 @@ public class ApertiumApplicator  extends GrammarApplicator{
     SingleWindow lSWindow = null; // Last seen single window
     Cohort lCohort = null;        // Last seen cohort
 
-    Map<Integer, Integer> variables_set = new HashMap<>();
-    Set<Integer> variables_rem = new HashSet<>();
-    Set<Integer> variables_output = new TreeSet<>();
+    Map<Long, Long> variables_set = new HashMap<>();
+    Set<Long> variables_rem = new HashSet<>();
+    SortedVector<Long> variables_output = new SortedVector<>();
 
     StringBuilder token = new StringBuilder();           // Current token (cohort)
 
@@ -61,8 +61,8 @@ public class ApertiumApplicator  extends GrammarApplicator{
      *
      * @param cleaned something like "<STREAMCMD:SETVAR:forskjell_skilnad" (note: no trailing >).
      */
-    private void parseStreamVar(SingleWindow cSWindow, StringBuilder cleaned, Map<Integer, Integer> variablesSet,
-                                Set<Integer> variablesRem, Set<Integer> variablesOutput) {
+    private void parseStreamVar(SingleWindow cSWindow, StringBuilder cleaned, Map<Long, Long> variablesSet,
+                                Set<Long> variablesRem, SortedVector<Long> variablesOutput) {
         if (cleaned.toString().startsWith(STR_CMD_SETVAR)) {
             String s = cleaned.substring(STR_CMD_SETVAR.length());
 
@@ -84,14 +84,14 @@ public class ApertiumApplicator  extends GrammarApplicator{
                     // Caso: clave=valor
                     String keyStr = part.substring(0, eqIdx);
                     String d = part.substring(eqIdx + 1);
-                    int a;
+                    long a;
                     if (keyStr.isEmpty()) {
                         System.err.print("Warning: SETVAR on line " + numLines + " had no identifier before the =! Defaulting to identifier *.\n");
                         a = grammar.tag_any;
                     } else {
                         a = addTag(s).hash;
                     }
-                    int b;
+                    long b;
                     if (d.isEmpty()) {
                         System.err.print("Warning: SETVAR on line " + numLines + " had no value after the =! Defaulting to value *.\n");
                         b = grammar.tag_any;
@@ -100,11 +100,11 @@ public class ApertiumApplicator  extends GrammarApplicator{
                     }
                     variablesSet.put(a, b);
                     variablesRem.remove(a);
-                    variablesOutput.add(a);
+                    variablesOutput.insert(a);
 
                 } else {
                     // Caso: solo identificador (sin '=')
-                    int a;
+                    long a;
                     if (part.isEmpty()) {
                         // En C++ solo lanza aviso si venía precedido o seguido de coma
                         if (parts.length > 1) {
@@ -117,10 +117,10 @@ public class ApertiumApplicator  extends GrammarApplicator{
 
                     variablesSet.put(a, grammar.tag_any);
                     variablesRem.remove(a);
-                    variablesOutput.add(a);
+                    variablesOutput.insert(a);
 
                     if (hasNoDelimiters && cSWindow == null) {
-                        this.variables.put(a, grammar.tag_any);
+                        variables.put(a, grammar.tag_any);
                     }
                 }
             }
@@ -137,13 +137,13 @@ public class ApertiumApplicator  extends GrammarApplicator{
             }
 
             String[] parts = s.split(",");
-            int a;
+            Long a;
             for(String part: parts)
                 if (!part.isEmpty()) {
                     a = addTag(s).hash;
                     variablesSet.remove(a);
                     variablesRem.add(a);
-                    variablesOutput.add(a);
+                    variablesOutput.insert(a);
                 }
             }
     }
@@ -263,8 +263,8 @@ public class ApertiumApplicator  extends GrammarApplicator{
         String wb_start = "[[";
         String wb_end = "]]";
 
-        int begintag = addTag(STR_BEGINTAG).hash; // Beginning of sentence tag
-        int endtag = addTag(STR_ENDTAG).hash;     // End of sentence tag
+        long begintag = addTag(STR_BEGINTAG).hash; // Beginning of sentence tag
+        long endtag = addTag(STR_ENDTAG).hash;     // End of sentence tag
 
         gWindow.window_span = num_windows;
 
@@ -695,12 +695,12 @@ public class ApertiumApplicator  extends GrammarApplicator{
         return bf_escaped;
     }
 
-    private List<Integer> createTagsList_new(Reading reading) {
-        List<Integer> tags_list = new ArrayList<>();
-        List<Integer> multitags_list = new ArrayList<>(); // everything after a +, until the first MAPPING tag
+    private List<Long> createTagsList_new(Reading reading) {
+        List<Long> tags_list = new ArrayList<>();
+        List<Long> multitags_list = new ArrayList<>(); // everything after a +, until the first MAPPING tag
         boolean multi = false;
 
-        for (int tter : reading.tags_list) {
+        for (long tter : reading.tags_list) {
             Tag tag = grammar.single_tags.get(tter);
             if (tag.tag.charAt(0) == '+') {
                 multi = true;
@@ -745,11 +745,11 @@ public class ApertiumApplicator  extends GrammarApplicator{
         // Reorder: MAPPING tags should appear before the join of multiword tags,
         // turn <vblex><actv><pri><p3><pl>+í<pr><@FMAINV><@FOO>$
         // into <vblex><actv><pri><p3><pl><@FMAINV><@FOO>+í<pr>$
-        List<Integer> tags_list = createTagsList_new(reading);
+        List<Long> tags_list = createTagsList_new(reading);
 
-        SortedVector<Integer> used_tags = new SortedVector<>();
+        SortedVector<Long> used_tags = new SortedVector<>();
         String escape = surface_readings ? "\\" : "";
-        for (int tter : tags_list) {
+        for (long tter : tags_list) {
             if (unique_tags) {
                 if (used_tags.contains(tter)) {
                     continue;
@@ -897,7 +897,7 @@ public class ApertiumApplicator  extends GrammarApplicator{
 
             // Print the static reading tags
             if (cohort.wread != null) {
-                for (int tter : cohort.wread.tags_list) {
+                for (long tter : cohort.wread.tags_list) {
                     if (tter == cohort.wordform.hash) {
                         continue;
                     }
@@ -909,7 +909,7 @@ public class ApertiumApplicator  extends GrammarApplicator{
 
         boolean need_slash = print_word_forms;
 
-        cohort.readings.sort(Comparator.comparingInt(Reading::getNumber).thenComparingInt(Reading::getHash));
+        cohort.readings.sort(Comparator.comparingInt(Reading::getNumber).thenComparingLong(Reading::getHash));
         // C++ std::sort(cohort->readings.begin(), cohort->readings.end(), Reading::cmp_number);
         for (Reading reading : cohort.readings) {
             if (reading.noprint) {
@@ -929,7 +929,7 @@ public class ApertiumApplicator  extends GrammarApplicator{
         }
 
         if (trace) {
-            cohort.delayed.sort(Comparator.comparingInt(Reading::getNumber).thenComparingInt(Reading::getHash));
+            cohort.delayed.sort(Comparator.comparingInt(Reading::getNumber).thenComparingLong(Reading::getHash));
             // C++ std::sort(cohort.delayed.begin(), cohort.delayed.end(), Reading::cmp_number);
             for (Reading reading : cohort.delayed) {
                 if (reading.noprint) {
@@ -944,7 +944,7 @@ public class ApertiumApplicator  extends GrammarApplicator{
                 }
                 printReading(reading, output);
             }
-            cohort.deleted.sort(Comparator.comparingInt(Reading::getNumber).thenComparingInt(Reading::getHash));
+            cohort.deleted.sort(Comparator.comparingInt(Reading::getNumber).thenComparingLong(Reading::getHash));
             // C++ std::sort(cohort->deleted.begin(), cohort->deleted.end(), Reading::cmp_number);
             for (Reading reading : cohort.deleted) {
                 if (reading.noprint) {
@@ -996,8 +996,8 @@ public class ApertiumApplicator  extends GrammarApplicator{
         }
     }
 
-    private int getHp_new(Reading iter) {
-        int hp = iter.hash; // instead of hash_plain, which doesn't include mapping tags
+    private long getHp_new(Reading iter) {
+        Long hp = iter.hash; // instead of hash_plain, which doesn't include mapping tags
         if (trace) {
             for (int iter_hb : iter.hit_by) {
                 hp = hash_value(iter_hb, hp);
@@ -1022,9 +1022,9 @@ public class ApertiumApplicator  extends GrammarApplicator{
         // => guovvamánnu<N><Sg><Acc><@←OBJ>
         // foo<N><Sg><Acc><@←SUBJ>/foo<N><Sg><Acc><@←OBJ>
         // => foo<N><Sg><Acc><@←SUBJ>/foo<N><Sg><Acc><@←OBJ>
-        Map<Integer, List<Reading>> mlist = new TreeMap<>();
+        Map<Long, List<Reading>> mlist = new TreeMap<>();
         for (Reading iter : cohort.readings) {
-            int hp = getHp_new(iter);
+            long hp = getHp_new(iter);
             // C++ Equivalente exacto a mlist[hp].push_back(r);
             mlist.computeIfAbsent(hp, k -> new ArrayList<>()).add(iter);
         }
@@ -1036,7 +1036,7 @@ public class ApertiumApplicator  extends GrammarApplicator{
         cohort.readings.clear();
         List<Reading> order = new ArrayList<>();
 
-        for (Map.Entry<Integer, List<Reading>> miter : mlist.entrySet()) {
+        for (Map.Entry<Long, List<Reading>> miter : mlist.entrySet()) {
             List<Reading> clist = miter.getValue();
             // no merging of mapping tags, so just take first reading of the group
             order.addLast(clist.getFirst());
@@ -1046,7 +1046,7 @@ public class ApertiumApplicator  extends GrammarApplicator{
                 free_reading(cit);
             }
         }
-        order.sort(Comparator.comparingInt(Reading::getNumber).thenComparingInt(Reading::getHash)); // C++ std::sort(order.begin(), order.end(), Reading::cmp_number);
+        order.sort(Comparator.comparingInt(Reading::getNumber).thenComparingLong(Reading::getHash)); // C++ std::sort(order.begin(), order.end(), Reading::cmp_number);
         cohort.readings.addAll(0, order); // C++ readings.insert(readings.begin(), order.begin(), order.end());
     }
 }

@@ -12,9 +12,9 @@ import static org.apertium.grammar.Inlines.hash_value;
  */
 
 public class Reading implements Pool.Recyclable {
-    public int baseform = 0;
-    public int hash = 0;
-    public int hash_plain = 0;
+    public long baseform = 0;
+    public long hash = 0;
+    public long hash_plain = 0;
     public int number;
 
     public Bloomish tags_bloom = new Bloomish();
@@ -25,16 +25,16 @@ public class Reading implements Pool.Recyclable {
     public Cohort parent;
     public Reading next = null;
     public List<Integer> hit_by;
-    public List<Integer> tags_list;
-    public SortedVector<Integer> tags = new SortedVector<>();
-    public SortedVector<Integer> tags_plain = new SortedVector<>();
-    public SortedVector<Integer> tags_textual = new SortedVector<>();
-    public Map<Integer, Tag> tags_numerical;
+    public List<Long> tags_list;
+    public SortedVector<Long> tags = new SortedVector<>();
+    public SortedVector<Long> tags_plain = new SortedVector<>();
+    public SortedVector<Long> tags_textual = new SortedVector<>();
+    public Map<Long, Tag> tags_numerical;
     static Pool<Reading> pool_readings;
 
     // Remove for real ordered mode
     public String tags_string;
-    public int tags_string_hash = 0;
+    public long tags_string_hash = 0;
 
     public boolean noprint;
     public boolean deleted;
@@ -181,14 +181,14 @@ public class Reading implements Pool.Recyclable {
         return o.number;
     }
 
-    public int getHash() {
+    public long getHash() {
         return hash;
     }
 
-    public int rehash() {
+    public long rehash() {
         hash = 0;
         hash_plain = 0;
-        for (int iter : tags) {
+        for (Long iter : tags.get()) {
             if (mapping == null || mapping.hash != iter) {
                 hash = hash_value(iter, hash);
             }

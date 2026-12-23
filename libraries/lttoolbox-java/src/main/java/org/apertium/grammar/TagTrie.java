@@ -8,14 +8,14 @@ public class TagTrie {
 
     public static class TrieNodeT {
         boolean terminal = false;
-        SortedMap<Tag, TrieNodeT> trie = new TreeMap<>(Comparator.comparingInt(tag -> tag.hash));
+        SortedMap<Tag, TrieNodeT> trie = new TreeMap<>(Comparator.comparingLong(tag -> tag.hash));
     }
 
     static void trie_getTags(SortedMap<Tag, TrieNodeT> trie, Set<List<Tag>> rv, List<Tag> tv) {
         for (Map.Entry<Tag, TrieNodeT> kv : trie.entrySet()) {
             tv.addLast(kv.getKey());
             if (kv.getValue().terminal) {
-                tv.sort(Comparator.comparingInt(a -> a.hash));
+                tv.sort(Comparator.comparingLong(a -> a.hash));
                 // C++ std::sort(tv.begin(), tv.end(), compare_Tag());
                 rv.add(tv);
                 tv.removeLast();
@@ -33,7 +33,7 @@ public class TagTrie {
             List<Tag> tv = new ArrayList<>();
             tv.addLast(kv.getKey());
             if (kv.getValue().terminal) {
-                tv.sort(Comparator.comparingInt(a -> a.hash));
+                tv.sort(Comparator.comparingLong(a -> a.hash));
                 // C++ std::sort(tv.begin(), tv.end(), compare_Tag());
                 rv.add(tv);
                 tv.removeLast();
@@ -100,7 +100,7 @@ public class TagTrie {
         }
         if (w < tv.size() - 1) {
             if (!node.trie.isEmpty()) {
-                node.trie = new TreeMap<>(Comparator.comparingInt(tag -> tag.hash));
+                node.trie = new TreeMap<>(Comparator.comparingLong(tag -> tag.hash));
             }
             return trie_insert(node.trie, tv, w + 1);
         }
@@ -118,8 +118,8 @@ public class TagTrie {
         }
     }
 
-    static int trie_rehash(SortedMap<Tag, TrieNodeT> trie) {
-        int retval = 0;
+    static long trie_rehash(SortedMap<Tag, TrieNodeT> trie) {
+        long retval = 0;
         for (Map.Entry<Tag, TrieNodeT> kv : trie.entrySet()) {
             retval = hash_value(kv.getKey().hash, retval);
             if (!kv.getValue().trie.isEmpty()) {

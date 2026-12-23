@@ -54,7 +54,7 @@ public class BinaryGrammar implements GrammarParser {
     int CG3_TOO_OLD = 10373;
     int CG3_FEATURE_REV = 13898;
 
-    Map<ContextualTest, Integer> deferred_tmpls = new HashMap<>();
+    Map<ContextualTest, Long> deferred_tmpls = new HashMap<>();
     Map<ContextualTest, List<Integer>> deferred_ors = new HashMap<>();
 
     public BinaryGrammar(Grammar result) {
@@ -157,7 +157,7 @@ public class BinaryGrammar implements GrammarParser {
             if ((fields & BINF_PREFIX) != 0) {
                 u32tmp = d_input.readInt(); // Equivalente a readBE<uint32_t>(input)
                 if (u32tmp > 0) {
-                    buffer = new byte[u32tmp];
+                    buffer = new byte[(int) u32tmp];
                     d_input.readFully(buffer); // Equivalente a input.read(&cbuffers, u32tmp)
                     // Equivalente a ucnv_toUChars(conv, &grammar->mapping_prefix, 1, ...)
                     String decoded = new String(buffer, StandardCharsets.UTF_8);
@@ -337,7 +337,7 @@ public class BinaryGrammar implements GrammarParser {
             int num_pref_targets = u32tmp;
             for (int i = 0; i < num_pref_targets; ++i) {
                 u32tmp = d_input.readInt();
-                grammar.preferred_targets.addLast(u32tmp);
+                grammar.preferred_targets.addLast((long) u32tmp);
             }
 
             u32tmp = 0;
@@ -346,8 +346,8 @@ public class BinaryGrammar implements GrammarParser {
             }
             int num_par_pairs = u32tmp;
             for (int i = 0; i < num_par_pairs; ++i) {
-                int left = d_input.readInt();
-                int right = d_input.readInt();
+                long left = d_input.readInt();
+                long right = d_input.readInt();
                 grammar.parentheses.put(left, right);
                 grammar.parentheses_reverse.put(right, left);
             }
@@ -358,7 +358,7 @@ public class BinaryGrammar implements GrammarParser {
             }
             int num_par_anchors = u32tmp;
             for (int i = 0; i < num_par_anchors; ++i) {
-                int left = d_input.readInt();
+                long left = d_input.readInt();
                 int right = d_input.readInt();
                 grammar.anchors.put(left, right);
             }
@@ -407,7 +407,7 @@ public class BinaryGrammar implements GrammarParser {
                     num_sets = u32tmp;
                     for (int j = 0; j < num_sets; ++j) {
                         u32tmp = d_input.readInt();
-                        s.sets.addLast(u32tmp);
+                        s.sets.addLast((long) u32tmp);
                     }
                 }
                 if ((fields & (1 << 6)) != 0) {
@@ -423,7 +423,7 @@ public class BinaryGrammar implements GrammarParser {
                         s.setName(gbuffers.getFirst());
                     }
                 }
-                grammar.sets_list.set(s.number, s);
+                grammar.sets_list.set((int) s.number, s);
             }
 
             // Actually assign sets to the varstring tags now that sets are loaded
@@ -544,14 +544,14 @@ public class BinaryGrammar implements GrammarParser {
 
                 u32tmp = d_input.readInt();
                 if (u32tmp != 0) {
-                    r.dep_target = grammar.contexts.get(u32tmp);
+                    r.dep_target = grammar.contexts.get((long) u32tmp);
                 }
 
                 u32tmp = d_input.readInt();
                 int num_dep_tests = u32tmp;
                 for (int j = 0; j < num_dep_tests; ++j) {
                     u32tmp = d_input.readInt();
-                    ContextualTest t = grammar.contexts.get(u32tmp);
+                    ContextualTest t = grammar.contexts.get((long) u32tmp);
                     r.addContextualTest(t, r.dep_tests);
                 }
 
@@ -559,7 +559,7 @@ public class BinaryGrammar implements GrammarParser {
                 int num_tests = u32tmp;
                 for (int j = 0; j < num_tests; ++j) {
                     u32tmp = d_input.readInt();
-                    ContextualTest t = grammar.contexts.get(u32tmp);
+                    ContextualTest t = grammar.contexts.get((long) u32tmp);
                     r.tests = r.addContextualTest(t, r.tests);
                 }
 
@@ -591,13 +591,13 @@ public class BinaryGrammar implements GrammarParser {
             }
 
             // Bind the templates to where they are used
-            for (Map.Entry<ContextualTest, Integer> it : deferred_tmpls.entrySet()) {
+            for (Map.Entry<ContextualTest, Long> it : deferred_tmpls.entrySet()) {
                 it.getKey().tmpl = grammar.contexts.get(it.getValue());
             }
 
             // Bind the OR'ed contexts to where they are used
             for (Map.Entry<ContextualTest, List<Integer>> it : deferred_ors.entrySet()) {
-                for (int orit : it.getValue()) {
+                for (long orit : it.getValue()) {
                     it.getKey().ors.addLast(grammar.contexts.get(orit));
                 }
             }
@@ -625,7 +625,7 @@ public class BinaryGrammar implements GrammarParser {
         }
         if ((fields & (1 << 3)) != 0) {
             u32tmp = d_input.readInt();
-            deferred_tmpls.put(t, u32tmp);
+            deferred_tmpls.put(t, (long) u32tmp);
         }
         if ((fields & (1 << 4)) != 0) {
             t.target = d_input.readInt();
@@ -657,7 +657,7 @@ public class BinaryGrammar implements GrammarParser {
         }
         if ((fields & (1 << 11)) != 0) {
             u32tmp = d_input.readInt();
-            t.linked = grammar.contexts.get(u32tmp);
+            t.linked = grammar.contexts.get((long) u32tmp);
         }
 
         return t;
@@ -666,7 +666,7 @@ public class BinaryGrammar implements GrammarParser {
     /* BinaryGrammar_read_10043.cpp */
 
     static ThreadLocal<List<ContextualTest>> contexts_list;
-    static ThreadLocal<Map<Integer, ContextualTest>> templates;
+    static ThreadLocal<Map<Long, ContextualTest>> templates;
 
     private int readBinaryGrammar_10043(InputStream input) throws IOException {
 
@@ -855,7 +855,7 @@ public class BinaryGrammar implements GrammarParser {
         int num_pref_targets = u32tmp;
         for (int i = 0; i < num_pref_targets; ++i) {
             u32tmp = d_input.readInt();
-            grammar.preferred_targets.addLast(u32tmp);
+            grammar.preferred_targets.addLast((long) u32tmp);
         }
 
         u32tmp = 0;
@@ -864,8 +864,8 @@ public class BinaryGrammar implements GrammarParser {
         }
         int num_par_pairs = u32tmp;
         for (int i = 0; i < num_par_pairs; ++i) {
-            int left = d_input.readInt();
-            int right = d_input.readInt();
+            long left = d_input.readInt();
+            long right = d_input.readInt();
             grammar.parentheses.put(left, right);
             grammar.parentheses_reverse.put(right, left);
         }
@@ -876,7 +876,7 @@ public class BinaryGrammar implements GrammarParser {
         }
         int num_par_anchors = u32tmp;
         for (int i = 0; i < num_par_anchors; ++i) {
-            int left = d_input.readInt();
+            long left = d_input.readInt();
             int right = d_input.readInt();
             grammar.anchors.put(left, right);
         }
@@ -924,7 +924,7 @@ public class BinaryGrammar implements GrammarParser {
                 num_sets = d_input.readInt();
                 for (int j = 0; j < num_sets; ++j) {
                     u32tmp = d_input.readInt();
-                    s.sets.addLast(u32tmp);
+                    s.sets.addLast((long) u32tmp);
                 }
             }
             if ((fields & (1 << 6)) != 0) {
@@ -940,7 +940,7 @@ public class BinaryGrammar implements GrammarParser {
                 }
             }
             grammar.sets_by_contents.put(s.hash, s);
-            grammar.sets_list.add(s.number, s);
+            grammar.sets_list.add((int) s.number, s);
         }
 
         // Actually assign sets to the varstring tags now that sets are loaded
@@ -954,12 +954,12 @@ public class BinaryGrammar implements GrammarParser {
 
         if ((fields & (1 << 9)) != 0) {
             u32tmp = d_input.readInt();
-            grammar.delimiters = grammar.sets_by_contents.get(u32tmp);
+            grammar.delimiters = grammar.sets_by_contents.get((long) u32tmp);
         }
 
         if ((fields & (1 << 10)) != 0) {
             u32tmp = d_input.readInt();
-            grammar.soft_delimiters = grammar.sets_by_contents.get(u32tmp);
+            grammar.soft_delimiters = grammar.sets_by_contents.get((long) u32tmp);
         }
 
         u32tmp = 0;
@@ -1087,7 +1087,7 @@ public class BinaryGrammar implements GrammarParser {
         }
 
         // Bind the named templates to where they are used
-        for (Map.Entry<ContextualTest, Integer> it : deferred_tmpls.entrySet()) {
+        for (Map.Entry<ContextualTest, Long> it : deferred_tmpls.entrySet()) {
             it.getKey().tmpl = templates.get().get(it.getValue());
         }
 
@@ -1100,7 +1100,7 @@ public class BinaryGrammar implements GrammarParser {
     private ContextualTest readContextualTest_10043(InputStream input) throws IOException {
         ContextualTest t = grammar.allocateContextualTest();
         int u32tmp = 0;
-        int tmpl = 0;
+        long tmpl = 0;
 
         DataInputStream d_input = new DataInputStream(input);
         int fields = d_input.readInt();
@@ -1143,7 +1143,7 @@ public class BinaryGrammar implements GrammarParser {
         }
         if ((fields & (1 << 12)) != 0) {
             u32tmp = d_input.readInt();
-            templates.get().put(u32tmp, t);
+            templates.get().put((long) u32tmp, t);
         }
         if ((fields & (1 << 10)) != 0) {
             int num_ors = d_input.readInt();

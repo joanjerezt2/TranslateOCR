@@ -55,7 +55,7 @@ public class ParserHelpers {
     }
 
     public static SetGrammar parseSet(String name, char[] p, TextualParser state) {
-        int sh = hash_value(name);
+        Long sh = hash_value(name);
 
         if (ux_isSetOp(name) != S_IGNORE) {
             state.error("%s: Error: Found set operator '%S' where set name expected on line %u near `%S`!\n", name, p, 0);
@@ -76,7 +76,7 @@ public class ParserHelpers {
             } else {
                 System.out.println("El formato no coincide.");
             }
-            int wrap = hash_value(String.valueOf(wname));
+            Long wrap = hash_value(String.valueOf(wname));
             SetGrammar wtmp = state.get_grammar().getSet(wrap);
             if (wtmp == null) {
                 state.error("%s: Error: Attempted to reference undefined set '%S' on line %u near `%S`!\n", wname, p);
@@ -101,7 +101,7 @@ public class ParserHelpers {
         }
         SetGrammar tmp = state.get_grammar().getSet(sh);
         if (tmp == null) {
-            if (!state.strict_tags.isEmpty() || !state.list_tags.isEmpty()) {
+            if (!state.strict_tags.empty() || !state.list_tags.isEmpty()) {
                 Tag tag = parseTag(name.toCharArray(), p, state);
                 if (state.strict_tags.count(tag.plain_hash) || state.list_tags.count(tag.plain_hash)) {
                     SetGrammar ns = state.get_grammar().allocateSet();
@@ -139,7 +139,7 @@ public class ParserHelpers {
         }
 
         // Parse \uxxxx and \u{x} as Unicode code points
-        if (u_strstr(to, u"\\u")) {
+        if (Arrays.toString(to).equals("\\u")) { // TODO revisar
             char tmp_tag;
             tmp_tag.clear();
             utext_openUChars(&tmp_ut, to, u_strlen(to), &tmp_status);
@@ -190,7 +190,7 @@ public class ParserHelpers {
         }
 
         boolean it;
-        int thash = hash_value(Arrays.toString(to));
+        long thash = hash_value(Arrays.toString(to));
         if ((it = state.get_grammar().single_tags.contains(thash)) && !it.second.tag.empty() && it.second.tag == to) {
             return it.second;
         }
@@ -348,7 +348,7 @@ public class ParserHelpers {
                     tag.type |= T_TEXTUAL;
                 }
             }
-            for (Tag iter : state.get_grammar().icase_tags) {
+            for (Tag iter : state.get_grammar().icase_tags.get()) {
                 if (ux_strCaseCompare(tag.tag, iter.tag)) {
                     tag.type |= T_TEXTUAL;
                 }
